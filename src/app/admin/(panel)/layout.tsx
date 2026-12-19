@@ -6,6 +6,7 @@ import ThemeToggle, { THEME_COOKIE, type AdminTheme } from "@/components/admin/T
 import { redirect } from "next/navigation";
 import { requireAdmin, stillAdmin } from "@/lib/commerce/auth";
 import { getRepo } from "@/lib/commerce/repo";
+import { SCHEMA_VERSION } from "@/lib/commerce/repo/types";
 import { logoutAction } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -39,6 +40,13 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     repo.kind === "memory" ? (
       <p className="border-b border-line bg-surface px-5 py-2 text-center font-mono text-xs uppercase tracking-widest text-muted">
         Practice mode · No database connected · Wiped on restart
+      </p>
+    ) : null;
+  const behind =
+    admin.role === "owner" && (await repo.schemaVersion().catch(() => 0)) < SCHEMA_VERSION ? (
+      <p role="alert" className="border-b border-line bg-surface px-5 py-3 text-center font-sans text-sm text-fg">
+        The database is behind the site&apos;s code, so some pages may show less than they should. Developer: run{" "}
+        <span className="font-mono text-xs">supabase/schema.sql</span> in Supabase.
       </p>
     ) : null;
   const signOutButton = (
@@ -97,6 +105,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           </div>
         </header>
         {practice}
+        {behind}
         <main className="mx-auto max-w-5xl px-5 pb-32 pt-8 md:px-10 md:pb-20 md:pt-12">{children}</main>
       </div>
       <AdminNav placement="bar" role={admin.role} />

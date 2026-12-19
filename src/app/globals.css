@@ -172,28 +172,6 @@
   clip-path: inset(0 50% 0 0);
 }
 
-/* Ticker band on the event pages. */
-@keyframes ticker {
-  to {
-    transform: translateX(-50%);
-  }
-}
-.ticker-track {
-  animation: ticker 38s linear infinite;
-}
-.ticker:hover .ticker-track {
-  animation-play-state: paused;
-}
-.ticker-outline {
-  color: transparent;
-  -webkit-text-stroke: 1px rgb(var(--c-fg) / 0.55);
-}
-@media (prefers-reduced-motion: reduce) {
-  .ticker-track {
-    animation: none;
-  }
-}
-
 /* The same tear, standing up, for the wide ticket (stub on the right). */
 .ticket-tear-v {
   position: relative;
@@ -241,12 +219,6 @@
 }
 .chart-wipe {
   animation: chart-wipe 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-}
-
-/* Stand-in merch renders (Merch3D.tsx): the picture drifts against its frame. */
-.merch-shot img {
-  transform: scale(1.07) translate(var(--shift-x, 0%), var(--shift-y, 0%));
-  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Shop index: the stage wipes from one product to the next. */

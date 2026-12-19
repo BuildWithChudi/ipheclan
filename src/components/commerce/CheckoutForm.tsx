@@ -31,6 +31,8 @@ type Props = {
   subtitle: string;
   /** Who runs the payment page, by the name buyers know. */
   payBy: string;
+  /** Set when the payment page shows a different name from the site's. */
+  merchantName?: string | null;
   currency: string;
   main: CheckoutLine;
   initialQty: number;
@@ -104,6 +106,12 @@ export default function CheckoutForm(props: Props) {
                 <Lock size={15} strokeWidth={1.5} className="mt-0.5 shrink-0 text-fg" aria-hidden />
                 <span>
                   You pay on a secure page run by <span className="text-fg">{payBy}</span>. Your card details never touch this site.
+                  {props.merchantName ? (
+                    <>
+                      {" "}The payment page and your bank alert will say{" "}
+                      <span className="text-fg">{props.merchantName}</span>, who collects for Iphe Clan.
+                    </>
+                  ) : null}
                 </span>
               </li>
               <li className="flex gap-3">

@@ -31,8 +31,17 @@ import type {
  * The methods marked ATOMIC must be all-or-nothing and safe under concurrent
  * callers. That is where "two people can never buy the last ticket" lives.
  */
+/**
+ * Bump this, and `ipheclan.schema_version()` in supabase/schema.sql, whenever
+ * the code starts needing something new from the database. The admin shows a
+ * banner when the database is behind, instead of pages crashing.
+ */
+export const SCHEMA_VERSION = 3;
+
 export interface CommerceRepo {
   readonly kind: "memory" | "supabase";
+  /** The database's schema version. 0 when it predates versioning. */
+  schemaVersion(): Promise<number>;
 
   /** People allowed into the admin, beyond the owners named in ADMIN_EMAILS. */
   listTeam(): Promise<TeamMember[]>;

@@ -9,7 +9,7 @@ export type { CommerceRepo } from "./types";
 
 // Kept on globalThis so every route in one server process shares one store
 // (Next loads route modules separately, and reloads them in development).
-const store = globalThis as typeof globalThis & { __ipheRepo?: { key: string; repo: Promise<CommerceRepo> } };
+const store = globalThis as typeof globalThis & { __ipheRepo?: { key: string; repo: Promise<CommerceRepo>; cls?: unknown } };
 
 async function build(): Promise<CommerceRepo> {
   const client = serviceClient();
@@ -37,9 +37,13 @@ async function build(): Promise<CommerceRepo> {
  */
 export function getRepo(): Promise<CommerceRepo> {
   const key = `${process.env.SUPABASE_URL ?? ""}|${(process.env.SUPABASE_SERVICE_ROLE_KEY ?? "").length}`;
-  if (store.__ipheRepo?.key !== key) {
+  // The database store holds no data of its own, so it is also rebuilt when
+  // its code is reloaded. Otherwise a dev server running since before an edit
+  // keeps the old object, and anything new is "not a function".
+  const stale = !!process.env.SUPABASE_URL && store.__ipheRepo?.cls !== SqlRepo;
+  if (store.__ipheRepo?.key !== key || stale) {
     const repo = build();
-    store.__ipheRepo = { key, repo };
+    store.__ipheRepo = { key, repo, cls: SqlRepo };
     repo.catch(() => {
       if (store.__ipheRepo?.repo === repo) store.__ipheRepo = undefined;
     });

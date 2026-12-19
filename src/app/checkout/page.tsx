@@ -1,3 +1,4 @@
+import { paymentMerchantName } from "@/lib/commerce/env";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -88,6 +89,7 @@ export default async function CheckoutPage({ searchParams }: Props) {
         addOns={live.addOns.filter((a) => unitsLeft(a) > 0 && a.currency === ticket.currency).map(toLine)}
         delivery={[]}
         payBy={paymentLabel()}
+        merchantName={paymentMerchantName()}
       />
     );
   } else if (productSlug) {
@@ -108,6 +110,7 @@ export default async function CheckoutPage({ searchParams }: Props) {
       <CheckoutForm
         mode="shop"
         payBy={paymentLabel()}
+        merchantName={paymentMerchantName()}
         title={product.name}
         subtitle="Delivered to you"
         currency={product.currency}

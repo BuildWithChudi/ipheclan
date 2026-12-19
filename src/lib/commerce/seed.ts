@@ -2,15 +2,11 @@ import { isProduction } from "./env";
 import type { CommerceRepo } from "./repo/types";
 
 /** Mirrored in supabase/seed-merch.sql. Keep the two in step. */
-export const SHELF: { slug: string; name: string; description: string; priceMinor: number; maxPerOrder: number; sizes?: string[] }[] = [
-  // Prices are starting points in line with Lagos creator merch, for the
-  // client to change. Stock is 0, so nothing can be bought until he sets it.
-  { slug: "clan-wristband", name: "Clan Wristband", description: "", priceMinor: 250_000, maxPerOrder: 4 },
-  { slug: "clan-keyholder", name: "Clan Keyholder", description: "", priceMinor: 400_000, maxPerOrder: 4 },
-  { slug: "signed-photocard", name: "Signed Photocard", description: "Signed by Iphe.", priceMinor: 600_000, maxPerOrder: 2 },
-  { slug: "sticker-pack", name: "Sticker Pack", description: "", priceMinor: 300_000, maxPerOrder: 4 },
-  { slug: "clan-tote", name: "Clan Tote Bag", description: "", priceMinor: 1_200_000, maxPerOrder: 2 },
-  { slug: "clan-tee", name: "Clan Tee", description: "Oversized T-shirt.", priceMinor: 2_500_000, maxPerOrder: 2, sizes: ["S", "M", "L", "XL"] },
+export const SHELF: { slug: string; name: string; description: string; priceMinor: number; maxPerOrder: number; sizes?: string[]; photos?: string[] }[] = [
+  // The two designs the client's designer sent on 15 December 2026. Names are
+  // working titles taken from the prints; price and sizes are still to confirm.
+  { slug: "clan-tee", name: "Dice Tee", description: "Oversized T-shirt. Dice print on the back, marks on both sleeves.", priceMinor: 2_500_000, maxPerOrder: 2, sizes: ["S", "M", "L", "XL"], photos: ["/merch/tee-dice-back.webp", "/merch/tee-dice-front.webp"] },
+  { slug: "misfits-tee", name: "Misfits Tee", description: "Oversized T-shirt. Misfits script on the back, mark on the chest.", priceMinor: 2_500_000, maxPerOrder: 2, sizes: ["S", "M", "L", "XL"], photos: ["/merch/tee-misfits-back.webp", "/merch/tee-misfits-front.webp"] },
 ];
 
 /**
@@ -55,10 +51,9 @@ export async function seedMemory(repo: CommerceRepo, opts: { demo: boolean }) {
     variants: [],
   });
 
-  // The merch the client listed on 7 December, as empty shelves: a starting
-  // price, no stock, no photo. The shop shows each one as "Out of stock" with
-  // a mock-up until the admin fills in the real photo, sizes, price and count. The shop
-  // itself stays hidden until its switch is turned on in Setup.
+  // The T-shirt designs the client sent, with no stock yet: each shows as
+  // "Out of stock" until the admin sets the count. The shop itself stays
+  // hidden until its switch is turned on.
   for (const item of SHELF) {
     await repo.saveProduct({
       kind: "merch",
@@ -71,7 +66,7 @@ export async function seedMemory(repo: CommerceRepo, opts: { demo: boolean }) {
       maxPerOrder: item.maxPerOrder,
       status: "active",
       eventId: null,
-      photos: [],
+      photos: item.photos ?? [],
       variants: (item.sizes ?? []).map((name) => ({ name, stock: 0 })),
     });
   }

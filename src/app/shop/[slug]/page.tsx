@@ -8,8 +8,6 @@ import { displayHeading, eyebrow } from "@/components/commerce/ui";
 import { getAdmin } from "@/lib/commerce/auth";
 import { CurrencyPicker, CurrencyProvider, Money } from "@/components/commerce/Currency";
 import WaitlistForm from "@/components/commerce/WaitlistForm";
-import Merch3D from "@/components/commerce/Merch3D";
-import { merchKind } from "@/lib/commerce/merch";
 import { countryName, formatMoney } from "@/lib/commerce/format";
 import { getCurrencyState } from "@/lib/commerce/currency";
 import { getRepo } from "@/lib/commerce/repo";
@@ -67,13 +65,6 @@ export default async function ProductPage({ params }: Props) {
                   className="aspect-[4/5] w-full bg-line object-cover"
                 />
               ))
-            ) : merchKind(`${product.slug} ${product.name}`) ? (
-              <>
-              <div className="aspect-[4/5] w-full">
-                <Merch3D kind={merchKind(`${product.slug} ${product.name}`)!} alt={`${product.name}, mock-up`} eager />
-              </div>
-              <p className="font-mono text-xs uppercase tracking-widest text-muted">Studio mock-up · Final piece may differ</p>
-              </>
             ) : (
               <div className="flex aspect-[4/5] w-full items-center justify-center bg-line font-display text-8xl uppercase tracking-tight text-fg/10">
                 Iphe

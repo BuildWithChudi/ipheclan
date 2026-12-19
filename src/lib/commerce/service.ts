@@ -1,3 +1,4 @@
+import { reportError } from "./alerts";
 import { generateOrderNumber, generateTicketCode, normalizeTicketCode } from "./codes";
 import { formatMoney } from "./format";
 import {
@@ -235,7 +236,7 @@ export async function startCheckout(
     await deps.repo.attachCheckout(order.id, deps.provider.name, session.providerRef);
     return { ok: true, orderId: order.id, payUrl: session.url };
   } catch (err) {
-    console.error("[commerce] createCheckout failed", err);
+    reportError("payment could not start", err, `order ${order.number}`);
     await deps.repo.releaseOrder(order.id);
     return { ok: false, error: "payment_unavailable" };
   }
@@ -317,6 +318,11 @@ export async function confirmOnReturn(deps: Deps, orderId: string, opts: { late?
     if (!event || event.type !== "payment.succeeded") return;
     // Trust our own record of which order this checkout belongs to.
     const outcome = await applyPaymentEvent(deps, { ...event, orderId: order.id });
+    if (outcome !== "paid" && outcome !== "duplicate") {
+      // Paystack says paid, but it did not end as a clean sale here (wrong
+      // amount, or paid after the hold ran out). Someone needs to look.
+      reportError("payment on return needs a look", outcome, `order ${order.number}`);
+    }
     await deps.repo.recordPaymentEvent({
       id: event.id,
       provider: provider.name,
@@ -327,7 +333,7 @@ export async function confirmOnReturn(deps: Deps, orderId: string, opts: { late?
       outcome,
     });
   } catch (err) {
-    console.error("[commerce] confirm on return failed", err);
+    reportError("payment check on return failed", err);
   }
 }
 

@@ -50,21 +50,39 @@ export function paymentProviderName(): string {
     if (chosen === "paystack") {
       const key = read("PAYSTACK_SECRET_KEY");
       if (!key) return "none";
-      if (key.startsWith("sk_test_") && process.env.VERCEL_ENV === "production") return "none";
+      if (key.includes("_test_") && process.env.VERCEL_ENV === "production") return "none";
     }
     return chosen;
   }
   return isProduction() ? "none" : "mock";
 }
 
-/** Paystack secret key (sk_test_... or sk_live_...). Server only. */
+/**
+ * The key the site calls Paystack with. Server only. A restricted key
+ * (rk_test_... / rk_live_...) with Transactions and Disputes & Refunds set to
+ * Write, or an older full secret key (sk_...).
+ */
 export function paystackSecretKey() {
   return read("PAYSTACK_SECRET_KEY") ?? null;
 }
 
+/**
+ * The name buyers will see on the payment page and their bank alert, when it
+ * is not "Iphe Clan" (PAYMENT_MERCHANT_NAME). Checkout says so up front, so
+ * nobody backs out at an unfamiliar name.
+ */
+export function paymentMerchantName() {
+  return read("PAYMENT_MERCHANT_NAME") ?? null;
+}
+
+/** Paystack's webhook signing secret (whsec_...). Proves a payment notice is theirs. */
+export function paystackWebhookSecret() {
+  return read("PAYSTACK_WEBHOOK_SECRET") ?? null;
+}
+
 /** True when payments are real money, false for the mock and for test keys. */
 export function paymentsAreLive() {
-  return paymentProviderName() === "paystack" && !!paystackSecretKey()?.startsWith("sk_live_");
+  return paymentProviderName() === "paystack" && !!paystackSecretKey()?.includes("_live_");
 }
 
 export function mockWebhookSecret() {

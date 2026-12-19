@@ -1,3 +1,4 @@
+import { safe } from "@/lib/commerce/alerts";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import DeliveryForm from "@/components/admin/DeliveryForm";
@@ -17,7 +18,7 @@ export default async function ShopAdminPage() {
   const [settings, products, waiting] = await Promise.all([
     repo.getSettings(),
     repo.listProducts({ shopOnly: true }),
-    repo.listWaiting(),
+    safe("admin shop: waiting list", repo.listWaiting(), []),
   ]);
   // Per item: how many asked to hear about it, and how many are still to tell.
   const queue = new Map<string, { all: number; toTell: number }>();

@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import { beforeAll, describe, expect, it } from "vitest";
 import { PaystackProvider, signPaystackBody } from "@/lib/commerce/payments/paystack";
 import { WebhookSignatureError } from "@/lib/commerce/payments/types";
@@ -6,7 +7,11 @@ import { confirmOnReturn, handleWebhook, refundOrder, startCheckout } from "@/li
 import type { Deps } from "@/lib/commerce/service";
 import { BACKENDS, START, buyer, seedEvent } from "./harness";
 
-const KEY = "sk_test_not_a_real_key";
+const KEY = "rk_test_not_a_real_key";
+const WHSEC = "whsec_not_a_real_secret";
+const NOW = 1_800_000_000_000;
+const sign = (rawBody: string, secret = WHSEC, t = NOW / 1000) =>
+  `t=${t},v1=whk_test:${createHmac("sha512", secret).update(`${t}.${rawBody}`).digest("hex")}`;
 
 /** A stand-in for api.paystack.co that remembers every checkout it opened. */
 function fakePaystack() {
@@ -42,7 +47,7 @@ function fakePaystack() {
     webhook(ref: string, event = "charge.success") {
       const c = charges.get(ref)!;
       const rawBody = JSON.stringify({ event, data: { ...c, reference: ref } });
-      return { rawBody, headers: new Headers({ "x-paystack-signature": signPaystackBody(rawBody, KEY) }) };
+      return { rawBody, headers: new Headers({ "paystack-signature": sign(rawBody) }) };
     },
   };
 }
@@ -50,7 +55,7 @@ function fakePaystack() {
 describe("Paystack provider", () => {
   it("opens a checkout in kobo with our order id attached, and never puts the key in the body", async () => {
     const api = fakePaystack();
-    const provider = new PaystackProvider(KEY, api.fetcher);
+    const provider = new PaystackProvider(KEY, api.fetcher, WHSEC, () => NOW);
     const session = await provider.createCheckout({
       orderId: "11111111-1111-4111-8111-111111111111",
       orderNumber: "IPH-7K3Q9D",
@@ -71,7 +76,7 @@ describe("Paystack provider", () => {
 
   it("accepts only a correctly signed webhook, and only acts on a successful charge", async () => {
     const api = fakePaystack();
-    const provider = new PaystackProvider(KEY, api.fetcher);
+    const provider = new PaystackProvider(KEY, api.fetcher, WHSEC, () => NOW);
     const { providerRef } = await provider.createCheckout({
       orderId: "22222222-2222-4222-8222-222222222222",
       orderNumber: "IPH-AAAAAA",
@@ -90,24 +95,65 @@ describe("Paystack provider", () => {
       currency: "NGN",
       paymentRef: providerRef,
     });
-    // One byte changed after signing.
-    await expect(provider.verifyWebhook(good.rawBody.replace("500000", "500001"), good.headers)).rejects.toBeInstanceOf(WebhookSignatureError);
-    await expect(provider.verifyWebhook(good.rawBody, new Headers())).rejects.toBeInstanceOf(WebhookSignatureError);
-    // Signed with somebody else's key.
-    await expect(
-      provider.verifyWebhook(good.rawBody, new Headers({ "x-paystack-signature": signPaystackBody(good.rawBody, "sk_test_other") }))
-    ).rejects.toBeInstanceOf(WebhookSignatureError);
     const other = api.webhook(providerRef, "transfer.success");
     expect(await provider.verifyWebhook(other.rawBody, other.headers)).toBeNull();
+
+    // Nobody has paid yet. Anything that fails the signature is refused:
+    const tampered = good.rawBody.replace("500000", "500001");
+    await expect(provider.verifyWebhook(tampered, good.headers)).rejects.toBeInstanceOf(WebhookSignatureError);
+    await expect(provider.verifyWebhook(good.rawBody, new Headers())).rejects.toBeInstanceOf(WebhookSignatureError);
+    await expect(
+      provider.verifyWebhook(good.rawBody, new Headers({ "paystack-signature": sign(good.rawBody, "whsec_someone_else") }))
+    ).rejects.toBeInstanceOf(WebhookSignatureError);
+    // Correctly signed, but six minutes old (a replay).
+    await expect(
+      provider.verifyWebhook(good.rawBody, new Headers({ "paystack-signature": sign(good.rawBody, WHSEC, NOW / 1000 - 360) }))
+    ).rejects.toBeInstanceOf(WebhookSignatureError);
+    await expect(provider.verifyWebhook("not json", new Headers())).rejects.toBeInstanceOf(WebhookSignatureError);
+  });
+
+  it("an unsigned notice is never believed: Paystack is asked, and its answer is what counts", async () => {
+    const api = fakePaystack();
+    // No signing secret configured at all.
+    const provider = new PaystackProvider(KEY, api.fetcher, null, () => NOW);
+    const { providerRef } = await provider.createCheckout({
+      orderId: "33333333-3333-4333-8333-333333333333",
+      orderNumber: "IPH-BBBBBB",
+      amountMinor: 500_000,
+      currency: "NGN",
+      description: "x",
+      customer: { email: "c@example.com", name: "C", phone: "" },
+      returnUrl: "https://x.test/o/3",
+      expiresAt: START.toISOString(),
+    });
+    // A forger claims a payment for a different order and amount.
+    const forged = JSON.stringify({
+      event: "charge.success",
+      data: { id: 1, reference: providerRef, amount: 1, currency: "NGN", metadata: { order_id: "someone-elses-order" } },
+    });
+    await expect(provider.verifyWebhook(forged, new Headers())).rejects.toBeInstanceOf(WebhookSignatureError);
+    api.pay(providerRef);
+    expect(await provider.verifyWebhook(forged, new Headers())).toMatchObject({
+      type: "payment.succeeded",
+      orderId: "33333333-3333-4333-8333-333333333333",
+      amountMinor: 500_000,
+    });
+  });
+
+  it("still accepts the older header on an account that has a full secret key", async () => {
+    const provider = new PaystackProvider("sk_test_old_style", fakePaystack().fetcher, null, () => NOW);
+    const rawBody = JSON.stringify({ event: "charge.success", data: { id: 9, reference: "ref-123456", amount: 100, currency: "NGN", metadata: { order_id: "o" } } });
+    const e = await provider.verifyWebhook(rawBody, new Headers({ "x-paystack-signature": signPaystackBody(rawBody, "sk_test_old_style") }));
+    expect(e?.paymentRef).toBe("ref-123456");
   });
 
   it("reads metadata that comes back as a string", async () => {
-    const provider = new PaystackProvider(KEY, fakePaystack().fetcher);
+    const provider = new PaystackProvider(KEY, fakePaystack().fetcher, WHSEC, () => NOW);
     const rawBody = JSON.stringify({
       event: "charge.success",
       data: { id: 5, reference: "r", amount: 100, currency: "NGN", metadata: JSON.stringify({ order_id: "abc" }) },
     });
-    const e = await provider.verifyWebhook(rawBody, new Headers({ "x-paystack-signature": signPaystackBody(rawBody, KEY) }));
+    const e = await provider.verifyWebhook(rawBody, new Headers({ "paystack-signature": sign(rawBody) }));
     expect(e?.orderId).toBe("abc");
   });
 });
@@ -124,7 +170,7 @@ describe.each(BACKENDS)("Paystack end to end on $name", ({ make }) => {
     const paid: string[] = [];
     const deps: Deps = {
       repo,
-      provider: new PaystackProvider(KEY, api.fetcher),
+      provider: new PaystackProvider(KEY, api.fetcher, WHSEC, () => NOW),
       siteUrl: "http://test.local",
       onPaid: async (o) => {
         paid.push(o.id);
@@ -178,6 +224,33 @@ describe.each(BACKENDS)("Paystack end to end on $name", ({ make }) => {
     const call = w.api.calls.find((c) => c.url.endsWith("/refund"))!;
     expect(call.body).toMatchObject({ transaction: ref, amount: 2_500_000, currency: "NGN" });
     expect((await repo.getOrder(started.orderId))!.status).toBe("refunded");
+  });
+
+  it("buyer charged the fee on top: settled on the ticket price, one ticket", async () => {
+    const w = world();
+    const { ticket } = await seedEvent(repo, { stock: 2 });
+    const started = await buy(w.deps, ticket.id, "Fee On Top");
+    if (!started.ok) throw new Error(started.error);
+    const ref = (await repo.getOrder(started.orderId))!.providerRef!;
+    // Paystack added its fee: the buyer paid more than we asked for.
+    Object.assign(w.api.charges.get(ref)!, { status: "success", amount: 2_537_500, requested_amount: 2_500_000 });
+    await confirmOnReturn(w.deps, started.orderId);
+    const order = (await repo.getOrder(started.orderId))!;
+    expect(order.status).toBe("paid");
+    expect(order.tickets).toHaveLength(1);
+    const hook = w.api.webhook(ref);
+    expect(await handleWebhook(w.deps, hook.rawBody, hook.headers)).toEqual({ status: 200, outcome: "duplicate" });
+  });
+
+  it("a short payment is still refused even when Paystack names what was asked", async () => {
+    const w = world();
+    const { ticket } = await seedEvent(repo, { stock: 2 });
+    const started = await buy(w.deps, ticket.id, "Short With Asked");
+    if (!started.ok) throw new Error(started.error);
+    const ref = (await repo.getOrder(started.orderId))!.providerRef!;
+    Object.assign(w.api.charges.get(ref)!, { status: "success", amount: 100, requested_amount: 2_500_000 });
+    await confirmOnReturn(w.deps, started.orderId);
+    expect((await repo.getOrder(started.orderId))!.tickets).toHaveLength(0);
   });
 
   it("does not issue a ticket when Paystack reports a different amount", async () => {

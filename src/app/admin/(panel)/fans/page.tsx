@@ -56,8 +56,8 @@ export default async function FansPage() {
                     .filter(Boolean)
                     .join(" · ")}
                 </p>
-                {f.waitingFor.length ? (
-                  <p className="mt-1 truncate font-sans text-sm text-muted">Waiting for: {f.waitingFor.join(", ")}</p>
+                {f.waitingFor?.length ? (
+                  <p className="mt-1 truncate font-sans text-sm text-muted">Waiting for: {(f.waitingFor ?? []).join(", ")}</p>
                 ) : null}
               </div>
               <span className={`${pill} shrink-0 ${f.marketingConsent ? pillOn : "border-line text-muted"}`}>

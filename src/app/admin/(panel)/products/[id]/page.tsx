@@ -1,3 +1,4 @@
+import { safe } from "@/lib/commerce/alerts";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/commerce/auth";
 import { notFound } from "next/navigation";
@@ -18,7 +19,7 @@ export default async function ProductEditPage({ params }: { params: { id: string
   const [events, settings, waiting] = await Promise.all([
     repo.listEvents(),
     repo.getSettings(),
-    product ? repo.listWaiting({ productId: product.id }) : Promise.resolve([]),
+    product ? safe("admin product: waiting list", repo.listWaiting({ productId: product.id }), []) : Promise.resolve([]),
   ]);
 
   return (

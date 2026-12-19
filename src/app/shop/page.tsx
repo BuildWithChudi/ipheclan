@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { merchKind } from "@/lib/commerce/merch";
 import { CurrencyPicker, CurrencyProvider } from "@/components/commerce/Currency";
 import PreviewBanner from "@/components/commerce/PreviewBanner";
 import Reveal from "@/components/commerce/Reveal";
@@ -38,14 +37,13 @@ export default async function ShopPage() {
   const products = await repo.listProducts({ shopOnly: true, activeOnly: true });
 
   const items: ShopItem[] = products.map((p) => {
-    const art = merchKind(`${p.slug} ${p.name}`);
     // No price yet means it has never been on sale: "soon", not "sold out".
     const soon = p.priceMinor <= 0;
     const status: ShopItem["status"] = soon ? "soon" : unitsLeft(p) <= 0 ? "sold-out" : "available";
     return {
       slug: p.slug,
       name: p.name,
-      image: p.photos[0] ?? (art ? `/merch/${art}.webp` : null),
+      image: p.photos[0] ?? null,
       priceMinor: soon ? null : p.priceMinor,
       currency: p.currency,
       status,

@@ -685,6 +685,13 @@ begin
 end;
 $$;
 
+-- Bump with SCHEMA_VERSION in src/lib/commerce/repo/types.ts. The admin warns
+-- when this is lower than the code expects.
+create or replace function ipheclan.schema_version(payload jsonb)
+returns jsonb language sql immutable set search_path = '' as $$
+  select to_jsonb(3);
+$$;
+
 -- ---- reads ------------------------------------------------------------------
 
 create or replace function ipheclan.get_order(payload jsonb)

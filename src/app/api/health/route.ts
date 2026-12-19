@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { adminMode } from "@/lib/commerce/auth";
 import { isProduction, paymentProviderName, resendEnv, supabaseEnv } from "@/lib/commerce/env";
 import { getRepo } from "@/lib/commerce/repo";
+import { SCHEMA_VERSION } from "@/lib/commerce/repo/types";
 
 export const dynamic = "force-dynamic";
 
@@ -26,6 +27,7 @@ export async function GET() {
     out.ok = true;
     out.events = events.length;
     out.team = team.length;
+    out.schema = `${await repo.schemaVersion()} of ${SCHEMA_VERSION}`;
   } catch (err) {
     out.ok = false;
     out.error = (err as Error).message;

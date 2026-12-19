@@ -1,4 +1,4 @@
-import { mockWebhookSecret, paymentProviderName, paystackSecretKey, siteUrl } from "../env";
+import { mockWebhookSecret, paymentProviderName, paystackSecretKey, paystackWebhookSecret, siteUrl } from "../env";
 import { PaystackProvider } from "./paystack";
 import { MockPaymentProvider } from "./mock";
 import type { PaymentProvider } from "./types";
@@ -17,7 +17,7 @@ export function getPaymentProvider(): PaymentProvider | null {
     case "paystack": {
       const key = paystackSecretKey();
       if (!key) throw new Error("PAYMENT_PROVIDER is paystack but PAYSTACK_SECRET_KEY is not set");
-      return new PaystackProvider(key);
+      return new PaystackProvider(key, fetch, paystackWebhookSecret());
     }
     case "none":
       return null;

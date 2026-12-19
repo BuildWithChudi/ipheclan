@@ -1,3 +1,4 @@
+import { SCHEMA_VERSION } from "./types";
 import { randomUUID } from "node:crypto";
 import type {
   AdminRole,
@@ -52,6 +53,10 @@ const clone = <T>(v: T): T => structuredClone(v);
  */
 export class MemoryRepo implements CommerceRepo {
   readonly kind = "memory" as const;
+
+  async schemaVersion() {
+    return SCHEMA_VERSION;
+  }
 
   private settings: Settings = { shopVisible: false, currency: "NGN", delivery: [] };
   private events = new Map<string, EventRecord>();

@@ -21,6 +21,12 @@ export default function Error({
     if (typeof window !== "undefined" && error) {
       // eslint-disable-next-line no-console
       console.error("[boundary]", error.digest ?? "", error);
+      void fetch("/api/client-error", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ digest: error.digest ?? "", path: window.location.pathname, message: error.message }),
+        keepalive: true,
+      }).catch(() => {});
     }
   }, [error]);
 

@@ -1,3 +1,4 @@
+import { reportError } from "../alerts";
 import type {
   AdminRole,
   TeamMember,
@@ -53,11 +54,26 @@ function mapKeys(value: unknown, fn: (k: string) => string): unknown {
 export class SqlRepo implements CommerceRepo {
   readonly kind = "supabase" as const;
 
+  async schemaVersion() {
+    try {
+      return Number(await this.rpc("schema_version", {})) || 0;
+    } catch {
+      return 0;
+    }
+  }
+
   constructor(private readonly rpc: Rpc) {}
 
   private async call<T>(fn: string, payload: object = {}): Promise<T> {
-    const out = await this.rpc(fn, mapKeys(payload, toSnake) as Record<string, unknown>);
-    return mapKeys(out, toCamel) as T;
+    try {
+      const out = await this.rpc(fn, mapKeys(payload, toSnake) as Record<string, unknown>);
+      return mapKeys(out, toCamel) as T;
+    } catch (err) {
+      const e = err as { code?: string; message?: string };
+      // A taken slug is the admin's typo, not a fault.
+      if (!(e.code === "23505" || /duplicate key/.test(e.message ?? ""))) reportError(`database ${fn}`, err);
+      throw err;
+    }
   }
 
   private async save<T>(fn: string, payload: object): Promise<T> {

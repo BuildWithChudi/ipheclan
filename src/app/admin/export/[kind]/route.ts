@@ -43,7 +43,7 @@ export async function GET(request: Request, { params }: { params: { kind: string
       ["Name", "Email", "Phone", "City", "Country", "Instagram", "OK to message", "Said yes on", "How they joined", "Waiting for", "Orders", "First seen"],
       fans.map((f) => [
         f.name, f.email, f.phone, f.city, f.country, f.instagram,
-        f.marketingConsent ? "yes" : "no", f.consentAt ?? "", f.source, f.waitingFor.join("; "), f.paidOrders, f.createdAt,
+        f.marketingConsent ? "yes" : "no", f.consentAt ?? "", f.source, (f.waitingFor ?? []).join("; "), f.paidOrders, f.createdAt,
       ])
     );
   } else {

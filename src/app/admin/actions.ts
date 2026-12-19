@@ -181,6 +181,9 @@ export async function saveEventAction(_prev: AdminFormState, form: FormData): Pr
 // ---- products ---------------------------------------------------------------
 
 function isOurPhoto(url: string) {
+  // Pictures that ship with the site itself (public/merch), such as the
+  // designer's tee artwork. Kept when the admin saves a product.
+  if (/^\/merch\/[a-z0-9-]+\.(webp|png|jpg)$/.test(url)) return true;
   if (url.startsWith("data:image/")) return !supabaseEnv(); // local development only
   const env = supabaseEnv();
   return !!env && url.startsWith(`${env.url}/storage/v1/object/public/${PRODUCT_BUCKET}/`);
