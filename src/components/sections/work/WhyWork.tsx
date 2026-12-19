@@ -15,7 +15,7 @@ export default function WhyWork() {
               transition={{ duration: 0.6 }}
               className="font-mono text-xs uppercase tracking-widest text-muted"
             >
-              Chapter · 04
+              <span aria-hidden className="block h-px w-12 bg-fg/40" />
             </motion.p>
             <motion.h2
               initial={{ opacity: 0, y: 30 }}
@@ -40,7 +40,7 @@ export default function WhyWork() {
                 transition={{ duration: 0.8 }}
               >
                 Numbers are easy. Trust isn&apos;t. Iphe&apos;s audience shows
-                up because they choose to — week after week, video after video.
+                up because they choose to, week after week, video after video.
               </motion.p>
               <motion.p
                 initial={{ opacity: 0, y: 20 }}

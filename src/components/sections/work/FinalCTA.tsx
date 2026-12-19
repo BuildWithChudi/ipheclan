@@ -47,7 +47,7 @@ export default function FinalCTA() {
         transition={{ duration: 0.6 }}
         className="font-mono text-xs uppercase tracking-widest text-muted"
       >
-        Contact · 005
+        Contact
       </motion.p>
 
       <h2

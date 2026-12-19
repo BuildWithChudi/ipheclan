@@ -46,7 +46,7 @@ export default function Error({
           "radial-gradient(ellipse at center, #1A1A1A 0%, #0A0A0A 70%)",
       }}
     >
-      <div className="pointer-events-none absolute inset-x-6 top-28 flex items-start justify-between font-mono text-[10px] uppercase tracking-widest text-muted md:inset-x-10 md:top-32">
+      <div className="pointer-events-none absolute inset-x-6 top-28 flex items-start justify-between font-mono text-xs uppercase tracking-widest text-muted md:inset-x-10 md:top-32">
         <span>Interlude</span>
         <span>Iphe · MMXXV</span>
       </div>
@@ -93,7 +93,7 @@ export default function Error({
         transition={{ delay: 0.55, duration: 0.7 }}
         className="mx-auto mt-10 max-w-md font-sans text-base text-muted sm:text-lg"
       >
-        Recalibrating the scene. Stay close — we&apos;ll have you back in a beat.
+        Something broke on our side. Try again in a moment.
       </motion.p>
 
       <motion.div

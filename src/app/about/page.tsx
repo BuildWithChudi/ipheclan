@@ -7,7 +7,7 @@ import Closing from "@/components/sections/about/Closing";
 
 const title = "About";
 const description =
-  "Iphe is a UK-based content creator and entertainer recognised by Meta as a Creator of Tomorrow. More than content — personality, culture, and connection.";
+  "Iphe is a UK-based content creator and entertainer recognised by Meta as a Creator of Tomorrow. Personality, culture, and connection.";
 
 export const metadata: Metadata = {
   title,

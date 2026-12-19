@@ -14,7 +14,7 @@ export default function WorkIntro() {
             transition={{ duration: 0.6 }}
             className="font-mono text-xs uppercase tracking-widest text-muted"
           >
-            Chapter · 01
+            <span aria-hidden className="block h-px w-12 bg-fg/40" />
           </motion.p>
           <motion.h2
             initial={{ opacity: 0, y: 30 }}
@@ -37,8 +37,8 @@ export default function WorkIntro() {
               viewport={{ once: true, amount: 0.3 }}
               transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
             >
-              Iphe doesn&apos;t just make content — he builds moments brands
-              plug into. Real reach, real engagement, real cultural relevance.
+              Iphe makes the kind of video people send to a friend. Brands
+              that fit get carried along with it.
             </motion.p>
             <motion.p
               initial={{ opacity: 0, y: 20 }}
@@ -50,9 +50,9 @@ export default function WorkIntro() {
                 ease: [0.22, 1, 0.36, 1],
               }}
             >
-              Campaigns that feel native to the platform and the people watching
-              — not bolted on, not algorithmic filler. Work that performs and
-              still feels like him.
+              Campaigns are written for the platform and for the people
+              already watching, so they sit inside the content and still
+              sound like him.
             </motion.p>
           </div>
         </div>

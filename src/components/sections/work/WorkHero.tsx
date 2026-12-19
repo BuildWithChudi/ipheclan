@@ -16,7 +16,7 @@ export default function WorkHero() {
         transition={{ duration: 0.6 }}
         className="relative font-mono text-xs uppercase tracking-widest text-muted"
       >
-        Work · 001
+        Work with Iphe
       </motion.p>
 
       <motion.h1

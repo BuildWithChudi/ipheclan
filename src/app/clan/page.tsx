@@ -9,7 +9,7 @@ import Closing from "@/components/sections/clan/Closing";
 
 const title = "The Clan";
 const description =
-  "The Iphe Clan is more than followers — a growing community of fans, friends, and collaborators. Join on WhatsApp, Snapchat, Instagram, or YouTube.";
+  "The Iphe Clan is the community around Iphe's videos: fans, friends, and collaborators. Join on WhatsApp, Snapchat, Instagram, or YouTube.";
 
 export const metadata: Metadata = {
   title,

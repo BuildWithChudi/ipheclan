@@ -102,7 +102,7 @@ export default function FeaturedVideo() {
     >
       <div className="px-6 text-center md:px-10">
         <p className="font-mono text-xs uppercase tracking-widest text-muted">
-          Featured · 001
+          Featured
         </p>
         <h2
           className="mt-6 font-display uppercase leading-[0.9] tracking-tight text-fg"
@@ -122,7 +122,7 @@ export default function FeaturedVideo() {
         >
           {/* Editorial side rails — desktop only, fill the 16:9 frame's negative space around the 9:16 video */}
           <div className="pointer-events-none absolute inset-y-0 left-0 z-10 hidden w-[20%] flex-col justify-between p-6 font-mono text-[10px] uppercase tracking-widest text-muted md:flex">
-            <span>Reel · 01</span>
+            <span>Reel</span>
             <span className="block self-start [writing-mode:vertical-rl] rotate-180">
               Mama&nbsp;We&nbsp;Made&nbsp;It
             </span>
@@ -163,7 +163,7 @@ export default function FeaturedVideo() {
 
           {/* Caption — bottom-left */}
           <div className="pointer-events-none absolute bottom-5 left-5 z-30 font-mono text-[11px] uppercase tracking-widest text-fg md:bottom-6 md:left-8">
-            Mama We Made It <span className="mx-1 text-muted">—</span> 2025
+            Mama We Made It <span className="mx-1 text-muted">/</span> 2025
           </div>
 
           {/* Sound indicator — bottom-right */}

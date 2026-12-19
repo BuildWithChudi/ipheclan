@@ -184,7 +184,7 @@ export default function ReelWall() {
       <div className="mx-auto mb-12 flex max-w-7xl items-end justify-between gap-6 px-6 md:mb-16 md:px-10">
         <div>
           <p className="font-mono text-xs uppercase tracking-widest text-muted">
-            In Motion · 001
+            In motion
           </p>
           <h2
             className="mt-6 font-display uppercase leading-[0.9] tracking-tight text-fg"

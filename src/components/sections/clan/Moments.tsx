@@ -70,7 +70,7 @@ export default function Moments() {
               transition={{ duration: 0.6 }}
               className="font-mono text-xs uppercase tracking-widest text-muted"
             >
-              Moments · 001
+              Moments
             </motion.p>
             <motion.h2
               initial={{ opacity: 0, y: 30 }}
@@ -92,8 +92,8 @@ export default function Moments() {
             transition={{ duration: 0.8, delay: 0.2 }}
             className="max-w-[36ch] font-sans text-sm leading-relaxed text-muted md:text-base"
           >
-            The Clan isn&apos;t just the videos. It&apos;s the in-betweens —
-            the photos, the late-night posts, the moments that don&apos;t make
+            The videos are half of it. The rest is the in-betweens: the
+            photos, the late-night posts, the moments that don&apos;t make
             the final cut.
           </motion.p>
         </div>

@@ -8,7 +8,7 @@ import FinalCTA from "@/components/sections/work/FinalCTA";
 
 const title = "Work With Me";
 const description =
-  "Partner with Iphe — a UK creator with millions watching across TikTok, Instagram, YouTube, and Snapchat. TikTok campaigns, Instagram Reels, YouTube integrations, and bespoke content.";
+  "Partner with Iphe, a UK creator with millions watching across TikTok, Instagram, YouTube, and Snapchat. TikTok campaigns, Instagram Reels, YouTube integrations, and bespoke content.";
 
 export const metadata: Metadata = {
   title,

@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { imagekitLoader } from "@/lib/imagekit";
 
 const BODY = [
-  "It started with videos. The Clan is what grew around them — a feedback loop of people who get the references, share the screenshots, and turn up to the comments before anyone else.",
+  "It started with videos. The Clan is what grew around them: people who get the references, share the screenshots, and turn up to the comments before anyone else.",
   "It's not curated. There's no membership tier, no application, no waiting list. If you've ever quoted a video back at a friend, you're already in.",
 ];
 
@@ -20,7 +20,7 @@ export default function WhatIsTheClan() {
           transition={{ duration: 0.6 }}
           className="font-mono text-xs uppercase tracking-widest text-muted"
         >
-          Chapter · 02
+          <span aria-hidden className="block h-px w-12 bg-fg/40" />
         </motion.p>
 
         <motion.h2

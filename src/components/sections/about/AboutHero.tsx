@@ -15,7 +15,7 @@ export default function AboutHero() {
         transition={{ duration: 0.6 }}
         className="relative font-mono text-xs uppercase tracking-widest text-muted"
       >
-        About · 001
+        About
       </motion.p>
 
       <motion.h1

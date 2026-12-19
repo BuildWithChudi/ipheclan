@@ -136,4 +136,5 @@ export const HERO_CLIPS = {
   about: [CLIP.selfie, CLIP.pluggedIn, CLIP.vlog],
   work: [CLIP.store, CLIP.vlog, CLIP.nightDance],
   clan: [CLIP.nightDance, CLIP.walkOff, CLIP.pluggedIn],
+  events: [CLIP.walkOff, CLIP.store, CLIP.selfie],
 } satisfies Record<string, ClipRef[]>;

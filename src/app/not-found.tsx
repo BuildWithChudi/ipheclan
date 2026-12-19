@@ -20,7 +20,7 @@ export default function NotFound() {
       }}
     >
       {/* Corner editorial labels */}
-      <div className="pointer-events-none absolute inset-x-6 top-28 flex items-start justify-between font-mono text-[10px] uppercase tracking-widest text-muted md:inset-x-10 md:top-32">
+      <div className="pointer-events-none absolute inset-x-6 top-28 flex items-start justify-between font-mono text-xs uppercase tracking-widest text-muted md:inset-x-10 md:top-32">
         <span>Error · 404</span>
         <span>Iphe · MMXXV</span>
       </div>
@@ -70,7 +70,7 @@ export default function NotFound() {
         transition={{ delay: 0.55, duration: 0.7 }}
         className="mx-auto mt-10 max-w-md font-sans text-base text-muted sm:text-lg"
       >
-        This page didn&apos;t make the cut. Or the link broke. Either way —
+        This page didn&apos;t make the cut, or the link broke. Either way:
       </motion.p>
 
       {/* CTA */}

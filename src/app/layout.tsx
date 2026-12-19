@@ -2,18 +2,9 @@ import type { Metadata, Viewport } from "next";
 import { Anton, Inter, JetBrains_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import dynamic from "next/dynamic";
-import SmoothScroll from "@/components/SmoothScroll";
-import Nav from "@/components/Nav";
-import Footer from "@/components/Footer";
-import Loader from "@/components/Loader";
-import PageTransition from "@/components/PageTransition";
-import MotionProvider from "@/components/MotionProvider";
+import SiteChrome from "@/components/SiteChrome";
 import Credit from "@/components/Credit";
-import Grain from "@/components/Grain";
 import "./globals.css";
-
-const Cursor = dynamic(() => import("@/components/Cursor"), { ssr: false });
 
 const anton = Anton({
   subsets: ["latin"],
@@ -35,7 +26,7 @@ const jetbrains = JetBrains_Mono({
 });
 
 const siteUrl = "https://ipheclan.com";
-const defaultTitle = "Iphe — Creator. Entertainer. Building the Iphe Clan.";
+const defaultTitle = "Iphe: Creator. Entertainer. Building the Iphe Clan.";
 const description =
   "UK-based content creator with 4M+ TikTok followers. Recognised by Meta as a Creator of Tomorrow. Entertainment, humour, and community.";
 
@@ -108,7 +99,7 @@ export const metadata: Metadata = {
   },
   category: "entertainment",
   other: {
-    designer: "Greyform — https://www.greyform.org",
+    designer: "Greyform, https://www.greyform.org",
   },
 };
 
@@ -129,7 +120,7 @@ const personJsonLd = {
   image: `${siteUrl}/og-image.jpg`,
   jobTitle: "Content Creator",
   description:
-    "UK-based content creator and entertainer. Recognised by Meta as a Creator of Tomorrow. Building the Iphe Clan — a community of millions across TikTok, Instagram, YouTube, and Snapchat.",
+    "UK-based content creator and entertainer. Recognised by Meta as a Creator of Tomorrow. Building the Iphe Clan, a community of millions across TikTok, Instagram, YouTube, and Snapchat.",
   nationality: "British",
   knowsAbout: [
     "Content creation",
@@ -192,16 +183,7 @@ export default function RootLayout({
         />
       </head>
       <body className="bg-bg text-fg font-sans antialiased">
-        <MotionProvider>
-          <Loader />
-          <SmoothScroll>
-            <Cursor />
-            <Nav />
-            <PageTransition>{children}</PageTransition>
-            <Footer />
-          </SmoothScroll>
-        </MotionProvider>
-        <Grain />
+        <SiteChrome>{children}</SiteChrome>
         <Credit />
         <Analytics />
         <SpeedInsights />

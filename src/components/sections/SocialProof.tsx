@@ -5,6 +5,8 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 
+gsap.registerPlugin(ScrollTrigger);
+
 type Stat = {
   value: number;
   suffix: "M+" | "K+";
@@ -23,11 +25,16 @@ const stats: Stat[] = [
 export default function SocialProof() {
   const sectionRef = useRef<HTMLElement>(null);
 
+  // The real numbers are in the server HTML (crawlers and no-JS visitors read
+  // them). The count-up is a client-only flourish layered on top.
   useGSAP(
     () => {
-      gsap.registerPlugin(ScrollTrigger);
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const section = sectionRef.current;
+      if (!section) return;
 
-      const blocks = gsap.utils.toArray<HTMLElement>("[data-stat]");
+      const blocks = gsap.utils.toArray<HTMLElement>("[data-stat]", section);
+      const timelines: gsap.core.Timeline[] = [];
 
       blocks.forEach((block, i) => {
         const numberEl = block.querySelector<HTMLElement>("[data-number]");
@@ -37,22 +44,21 @@ export default function SocialProof() {
         const target = Number(numberEl.dataset.target);
         const counter = { val: 0 };
 
-        const tl = gsap.timeline({
-          delay: i * 0.15,
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top 70%",
-            once: true,
-          },
-        });
+        // Paused, and started by the one trigger below. Do not hang a
+        // `once` ScrollTrigger on each timeline: those remove themselves the
+        // moment they fire, and when the page mounts already scrolled past
+        // this section several vanish while a later section is still setting
+        // up its own trigger, which crashes GSAP ("reading 'end'").
+        const tl = gsap.timeline({ paused: true, delay: i * 0.15 });
 
         tl.fromTo(
           block,
           { opacity: 0, y: 40 },
           { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }
         )
-          .to(
+          .fromTo(
             counter,
+            { val: 0 },
             {
               val: target,
               duration: 1.5,
@@ -63,8 +69,29 @@ export default function SocialProof() {
             },
             "<"
           )
-          .to(suffixEl, { opacity: 1, duration: 0.4 }, ">");
+          .fromTo(suffixEl, { opacity: 0 }, { opacity: 1, duration: 0.4 }, ">");
+
+        timelines.push(tl);
       });
+
+      const trigger = ScrollTrigger.create({
+        trigger: section,
+        start: "top 70%",
+        once: true,
+        onEnter: () => timelines.forEach((tl) => tl.restart(true)),
+      });
+
+      return () => {
+        trigger.kill();
+        timelines.forEach((tl) => tl.kill());
+        // Leave the true values behind, whatever frame we were on.
+        blocks.forEach((block) => {
+          const numberEl = block.querySelector<HTMLElement>("[data-number]");
+          if (numberEl?.dataset.target) {
+            numberEl.textContent = numberEl.dataset.target;
+          }
+        });
+      };
     },
     { scope: sectionRef }
   );
@@ -87,11 +114,9 @@ export default function SocialProof() {
               style={{ fontSize: "clamp(4rem, 8vw, 7rem)" }}
             >
               <span data-number data-target={stat.value}>
-                0
+                {stat.value}
               </span>
-              <span data-suffix className="opacity-0">
-                {stat.suffix}
-              </span>
+              <span data-suffix>{stat.suffix}</span>
             </div>
             <p className="mt-5 font-sans text-xs uppercase tracking-wider text-muted">
               {stat.platform}

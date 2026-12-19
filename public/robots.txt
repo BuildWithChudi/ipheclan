@@ -1,5 +1,12 @@
 # https://ipheclan.com
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /checkout
+Disallow: /live
+Disallow: /mock-pay/
+Disallow: /o/
+Disallow: /t/
 
 Sitemap: https://ipheclan.com/sitemap.xml

@@ -16,7 +16,7 @@ const HEADING_WORDS = ["Who", "is", "Iphe?"];
 
 const PARAGRAPHS = [
   "Iphe is an entertainer known for high-energy videos, humour, and storytelling that connects across cultures.",
-  "From viral skits to real-life challenges, his content blends entertainment with personality — building not just an audience, but a community.",
+  "From viral skits to real-life challenges, his videos put the person before the punchline. That is why people stay, and why they call themselves the Clan.",
 ];
 
 export default function Intro() {
@@ -73,7 +73,7 @@ export default function Intro() {
             <Image
               loader={imagekitLoader}
               src="images/iphe-hand-on-face-pose.JPG"
-              alt="Iphe — UK content creator, editorial portrait."
+              alt="Iphe, UK content creator, editorial portrait."
               fill
               sizes="(min-width: 768px) 50vw, 100vw"
               quality={82}
@@ -81,7 +81,7 @@ export default function Intro() {
             />
             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-bg/60 to-transparent" />
             <div className="pointer-events-none absolute bottom-5 left-5 font-mono text-[10px] uppercase tracking-widest text-fg/70">
-              Portrait · 001
+              Portrait
             </div>
           </div>
         </div>

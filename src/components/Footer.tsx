@@ -11,6 +11,7 @@ const NAV_LINKS = [
   { label: "About", href: "/about" },
   { label: "Work With Me", href: "/work" },
   { label: "The Clan", href: "/clan" },
+  { label: "Events", href: "/events" },
 ];
 
 type Social = {
@@ -125,7 +126,7 @@ export default function Footer() {
 
   return (
     <footer className="relative w-full border-t border-line bg-bg">
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-6 py-20 md:grid-cols-3 md:gap-8 md:px-10 md:py-24">
+      <div className="mx-auto grid max-w-[85rem] grid-cols-1 gap-12 px-6 py-20 md:grid-cols-3 md:gap-8 md:px-10 md:py-24">
         {/* Brand */}
         <div className="flex flex-col">
           <span
@@ -134,7 +135,7 @@ export default function Footer() {
           >
             IPHE
           </span>
-          <p className="mt-6 font-mono text-[11px] uppercase tracking-widest text-muted">
+          <p className="mt-6 font-mono text-xs uppercase tracking-widest text-muted">
             © 2026. Built by{" "}
             <a
               href="https://www.greyform.org/"
@@ -151,7 +152,7 @@ export default function Footer() {
 
         {/* Nav */}
         <div className="flex flex-col">
-          <p className="font-mono text-[11px] uppercase tracking-widest text-muted">
+          <p className="font-mono text-xs uppercase tracking-widest text-muted">
             Explore
           </p>
           <ul className="mt-6 flex flex-col gap-3">
@@ -173,7 +174,7 @@ export default function Footer() {
 
         {/* Social */}
         <div className="flex flex-col">
-          <p className="font-mono text-[11px] uppercase tracking-widest text-muted">
+          <p className="font-mono text-xs uppercase tracking-widest text-muted">
             Follow
           </p>
           <ul className="mt-6 grid grid-cols-2 gap-x-6 gap-y-1 sm:gap-x-10">
@@ -223,7 +224,7 @@ export default function Footer() {
 
       {/* Bottom bar */}
       <div className="border-t border-line">
-        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-6 py-6 font-mono text-[11px] uppercase tracking-widest text-muted md:flex-row md:items-center md:justify-between md:px-10">
+        <div className="mx-auto flex max-w-[85rem] flex-col gap-4 px-6 py-6 font-mono text-xs uppercase tracking-widest text-muted md:flex-row md:items-center md:justify-between md:px-10">
           <button
             type="button"
             onClick={copyEmail}
@@ -242,7 +243,7 @@ export default function Footer() {
               />
             )}
             <span
-              className={`text-[10px] transition-opacity ${
+              className={`text-xs transition-opacity ${
                 copied ? "opacity-100 text-accent" : "opacity-0"
               }`}
             >
@@ -269,6 +270,13 @@ export default function Footer() {
               )}
               <span>{shared ? "Link copied" : "Share"}</span>
             </button>
+            <Link
+              href="/privacy"
+              data-cursor="hover"
+              className="text-muted transition-colors hover:text-fg"
+            >
+              Privacy
+            </Link>
             <span className="text-muted">Est. 2025</span>
           </div>
         </div>

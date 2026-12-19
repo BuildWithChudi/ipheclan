@@ -8,6 +8,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { imagekitLoader } from "@/lib/imagekit";
 
+gsap.registerPlugin(ScrollTrigger);
+
 type Row = {
   src: string;
   alt: string;
@@ -18,19 +20,19 @@ type Row = {
 const ROWS: Row[] = [
   {
     src: "images/iphe-rings-pose.JPG",
-    alt: "Iphe in fashion editorial — rings and hand detail.",
-    caption: "Portrait · 002",
+    alt: "Iphe in fashion editorial, rings and hand detail.",
+    caption: "Portrait",
     paragraphs: [
       "Iphe is a UK-based content creator and entertainer with millions of followers across TikTok, Instagram, YouTube, and Snapchat. His videos blend humour, storytelling, and the everyday energy of someone who refuses to take himself too seriously.",
-      "In 2024 he was named one of Meta's Creators of Tomorrow — a recognition of voices reshaping what online entertainment looks like in the UK.",
+      "In 2024 he was named one of Meta's Creators of Tomorrow, a list of the people changing what online entertainment looks like in the UK.",
     ],
   },
   {
     src: "images/iphe-kissing-award.JPG",
     alt: "Iphe with his Meta Creator of Tomorrow award.",
-    caption: "Portrait · 003",
+    caption: "Detail",
     paragraphs: [
-      "Beyond the camera, Iphe is building something quieter and harder — a community. The Iphe Clan is the audience, the friends, the strangers who quote his lines back at him in the street.",
+      "Beyond the camera, Iphe is building something quieter and harder: a community. The Iphe Clan is the audience, the friends, the strangers who quote his lines back at him in the street.",
       "Real-life experiences fuel the work. The challenges, the laughter, the moments most people would edit out. That's the bit that hits hardest. That's the bit that travels.",
     ],
   },
@@ -48,9 +50,9 @@ function StoryRow({ row, reverse }: { row: Row; reverse: boolean }) {
       ) {
         return;
       }
-      gsap.registerPlugin(ScrollTrigger);
+      if (!imageRef.current || !rowRef.current) return;
 
-      gsap.fromTo(
+      const tween = gsap.fromTo(
         imageRef.current,
         { y: 40 },
         {
@@ -64,6 +66,11 @@ function StoryRow({ row, reverse }: { row: Row; reverse: boolean }) {
           },
         }
       );
+
+      return () => {
+        tween.scrollTrigger?.kill();
+        tween.kill();
+      };
     },
     { scope: rowRef }
   );
@@ -129,7 +136,7 @@ export default function Story() {
         transition={{ duration: 0.6 }}
         className="font-mono text-xs uppercase tracking-widest text-muted"
       >
-        Chapter · 01
+        <span aria-hidden className="block h-px w-12 bg-fg/40" />
       </motion.p>
 
       <motion.h2

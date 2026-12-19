@@ -10,17 +10,17 @@ const frames = [
   {
     src: "images/iphe-smiling-sitting-on-floor.jpg",
     alt: "Iphe in editorial portrait, sitting on the floor, smiling.",
-    caption: "Portrait · 001",
+    caption: "On the floor",
   },
   {
     src: "images/iphe-ground-sit-pose.jpg",
     alt: "Iphe sitting on the ground, smiling.",
-    caption: "Portrait · 002",
+    caption: "Seated",
   },
   {
     src: "images/iphe-downwards-camera-angle.jpg",
     alt: "Iphe looking up at the camera from a downwards angle.",
-    caption: "Portrait · 003",
+    caption: "Looking up",
   },
 ];
 
@@ -41,10 +41,10 @@ export default function Frames() {
       <div className="mx-auto max-w-7xl">
         <div className="mb-12 flex items-end justify-between gap-6 md:mb-20">
           <p className="font-mono text-xs uppercase tracking-widest text-muted">
-            Frames · 001
+            Frames
           </p>
           <p className="max-w-[28ch] text-right font-mono text-[10px] uppercase tracking-widest text-muted md:text-xs">
-            Editorial portraits — outside the algorithm.
+            Editorial portraits. No algorithm involved.
           </p>
         </div>
 

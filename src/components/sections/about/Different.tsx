@@ -70,7 +70,7 @@ export default function Different() {
         transition={{ duration: 0.6 }}
         className="font-mono text-xs uppercase tracking-widest text-muted"
       >
-        Chapter · 02
+        <span aria-hidden className="block h-px w-12 bg-fg/40" />
       </motion.p>
 
       <div className="mt-8 grid grid-cols-1 gap-12 md:grid-cols-[1fr_220px] md:gap-16 lg:grid-cols-[1fr_280px] lg:gap-24">

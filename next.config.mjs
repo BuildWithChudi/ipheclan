@@ -4,19 +4,32 @@ const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   {
-    key: "Permissions-Policy",
-    value: "camera=(), microphone=(), geolocation=(), interest-cohort=()",
-  },
-  {
     key: "Strict-Transport-Security",
     value: "max-age=63072000; includeSubDomains; preload",
   },
   { key: "X-DNS-Prefetch-Control", value: "on" },
 ];
 
+// The camera is blocked everywhere except /admin, where the door scanner
+// needs it. The header is fixed when a document loads, so it covers all of
+// /admin rather than just /admin/door (the admin navigates between its pages
+// without reloading).
+const permissions = (camera) => ({
+  key: "Permissions-Policy",
+  value: `camera=${camera}, microphone=(), geolocation=(), interest-cohort=()`,
+});
+
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  experimental: {
+    // Product photos are resized in the browser before upload, but leave room.
+    serverActions: { bodySizeLimit: "5mb" },
+    // The share card reads its font from disk at request time.
+    outputFileTracingIncludes: {
+      "/t/[code]/card": ["./src/assets/fonts/**"],
+    },
+  },
   images: {
     remotePatterns: [
       {
@@ -32,6 +45,23 @@ const nextConfig = {
       {
         source: "/:path*",
         headers: securityHeaders,
+      },
+      {
+        source: "/((?!admin).*)",
+        headers: [permissions("()")],
+      },
+      {
+        source: "/admin/:path*",
+        headers: [permissions("(self)")],
+      },
+      {
+        // Tickets, orders and admin pages are personal. Keep them out of
+        // shared caches and search results.
+        source: "/:area(admin|t|o|checkout|mock-pay)/:path*",
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          { key: "Cache-Control", value: "private, no-store" },
+        ],
       },
     ];
   },

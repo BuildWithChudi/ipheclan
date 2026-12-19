@@ -121,7 +121,7 @@ export default function JoinTheClan() {
             transition={{ duration: 0.6 }}
             className="font-mono text-xs uppercase tracking-widest text-muted"
           >
-            Chapter · 04
+            <span aria-hidden className="block h-px w-12 bg-fg/40" />
           </motion.p>
 
           <motion.h2

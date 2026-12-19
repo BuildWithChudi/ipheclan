@@ -61,8 +61,8 @@ export default function CTA() {
         transition={{ delay: 0.5, duration: 0.7 }}
         className="mx-auto mt-10 max-w-xl font-sans text-base text-muted sm:text-lg"
       >
-        Join a growing community of people who don&apos;t just watch — they&apos;re
-        part of the journey.
+        Millions watch. The Clan is the part that talks back. Come and join
+        in.
       </motion.p>
 
       <motion.div

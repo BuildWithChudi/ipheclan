@@ -28,7 +28,7 @@ export default function ClanHero() {
         transition={{ duration: 0.6 }}
         className="relative font-mono text-xs uppercase tracking-widest text-muted"
       >
-        Community · 001
+        The Iphe Clan
       </motion.p>
 
       <h1
