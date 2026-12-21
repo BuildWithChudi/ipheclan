@@ -121,14 +121,14 @@ export default function FeaturedVideo() {
           className="relative aspect-[9/16] w-full overflow-hidden bg-black md:aspect-video md:w-[60%] md:rounded-3xl"
         >
           {/* Editorial side rails — desktop only, fill the 16:9 frame's negative space around the 9:16 video */}
-          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 hidden w-[20%] flex-col justify-between p-6 font-mono text-[10px] uppercase tracking-widest text-muted md:flex">
+          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 hidden w-[20%] flex-col justify-between p-6 pb-16 font-mono text-[10px] uppercase tracking-widest text-muted md:flex">
             <span>Reel</span>
             <span className="block self-start [writing-mode:vertical-rl] rotate-180">
               Mama&nbsp;We&nbsp;Made&nbsp;It
             </span>
             <span>00 : 05</span>
           </div>
-          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 hidden w-[20%] flex-col items-end justify-between p-6 font-mono text-[10px] uppercase tracking-widest text-muted md:flex">
+          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 hidden w-[20%] flex-col items-end justify-between p-6 pb-16 font-mono text-[10px] uppercase tracking-widest text-muted md:flex">
             <span>MMXXV</span>
             <span className="block [writing-mode:vertical-rl]">
               Iphe · Official
@@ -162,12 +162,12 @@ export default function FeaturedVideo() {
           <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[30%] bg-gradient-to-t from-black/85 via-black/40 to-transparent" />
 
           {/* Caption — bottom-left */}
-          <div className="pointer-events-none absolute bottom-5 left-5 z-30 font-mono text-[11px] uppercase tracking-widest text-fg md:bottom-6 md:left-8">
+          <div className="pointer-events-none absolute bottom-11 left-5 z-30 font-mono text-[11px] uppercase tracking-widest text-fg md:bottom-6 md:left-8">
             Mama We Made It <span className="mx-1 text-muted">/</span> 2025
           </div>
 
           {/* Sound indicator — bottom-right */}
-          <div className="pointer-events-none absolute bottom-5 right-5 z-30 flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-fg md:bottom-6 md:right-8">
+          <div className="pointer-events-none absolute bottom-5 left-5 z-30 flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-fg md:bottom-6 md:left-auto md:right-8">
             {muted ? (
               <>
                 <VolumeX size={14} strokeWidth={1.5} />

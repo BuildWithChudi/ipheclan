@@ -36,7 +36,7 @@ export default function WhatIsTheClan() {
           the Clan
         </motion.h2>
 
-        <div className="mt-16 grid grid-cols-1 gap-12 md:mt-24 md:grid-cols-12 md:gap-16 lg:gap-24">
+        <div className="mt-16 grid grid-cols-1 gap-12 md:mt-24 md:grid-cols-12 md:gap-16 xl:gap-24">
           {/* Body — two-column text */}
           <div className="md:col-span-7">
             <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-10">

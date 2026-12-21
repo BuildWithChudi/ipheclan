@@ -50,6 +50,7 @@ function shell(o: { siteUrl: string; title: string; preheader: string; tag: stri
 :root{color-scheme:dark;supported-color-schemes:dark}
 body{margin:0!important;padding:0!important;width:100%!important;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%}
 a{color:inherit}
+a[x-apple-data-detectors]{color:inherit!important;text-decoration:none!important;font:inherit!important}
 @media (max-width:480px){.px{padding-left:20px!important;padding-right:20px!important}.hero{font-size:54px!important;line-height:50px!important}.cardpad{padding-left:20px!important;padding-right:20px!important}}
 @media (max-width:340px){.hero{font-size:44px!important;line-height:42px!important}}
 </style>
@@ -89,10 +90,10 @@ export function buildOrderEmail(
   order: OrderDetail,
   event: EventRecord | null,
   siteUrl: string,
-  opts: { qr?: QrSource; feeNote?: string | null } = {}
+  opts: { qr?: QrSource; feeNote?: string | null; sample?: boolean } = {}
 ) {
   const first = order.customer.name.trim().split(/\s+/)[0] || "there";
-  const subject = event ? `Your ticket: ${event.title}` : `Order ${order.number} confirmed`;
+  const subject = `${opts.sample ? "Sample: " : ""}${event ? `Your ticket: ${event.title}` : `Order ${order.number} confirmed`}`;
   const date = event?.startsAt ? formatEventDate(event.startsAt, event.timezone) : "";
   const time = event?.startsAt ? formatEventTime(event.startsAt, event.timezone) : "";
   const where = event ? [event.venue, event.address, event.city].filter(Boolean).join(", ") : "";
@@ -166,6 +167,7 @@ export function buildOrderEmail(
     .join("");
 
   const rows = `
+  ${opts.sample ? `<tr><td style="padding:18px 0 0;font-family:${MONO};font-size:12px;line-height:18px;letter-spacing:1px;text-transform:uppercase;color:${C.accent}">Sample only. This is what buyers receive. The code below opens nothing.</td></tr>` : ""}
   <tr><td class="hero" style="padding:34px 0 0;font-family:${DISPLAY};font-size:68px;line-height:62px;font-weight:800;text-transform:uppercase;color:${C.fg}">${event ? "You&rsquo;re in." : "Order confirmed."}</td></tr>
   <tr><td style="padding:16px 0 0;font-family:${SANS};font-size:17px;line-height:26px;color:${C.muted}">
     ${esc(first)}, ${
@@ -260,7 +262,7 @@ export async function sendOrderEmail(
   order: OrderDetail,
   event: EventRecord | null,
   siteUrl: string,
-  opts: { feeNote?: string | null } = {}
+  opts: { feeNote?: string | null; sample?: boolean } = {}
 ): Promise<"sent" | "logged"> {
   const env = resendEnv();
   if (!env) {

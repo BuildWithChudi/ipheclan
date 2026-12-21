@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment } from "react";
+import { Fragment, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { clsx } from "clsx";
@@ -35,7 +35,12 @@ export default function AdminNav({ placement, role }: { placement: "bar" | "side
   // The door role only ever sees the two screens it can open.
   const allowed = role === "owner" ? TABS : TABS.filter((t) => DOOR_ONLY.includes(t.href));
   const tabs = placement === "side" ? allowed : role === "owner" ? [...allowed.filter((t) => BAR.includes(t.href)), MORE] : allowed;
-  const pathname = usePathname() ?? "";
+  const real = usePathname() ?? "";
+  // Light the tapped tab straight away. On a slow connection the page takes a
+  // moment to follow, and a tab that does not react feels broken.
+  const [pending, setPending] = useState<string | null>(null);
+  useEffect(() => setPending(null), [real]);
+  const pathname = pending ?? real;
 
   if (placement === "side") {
     return (
@@ -52,6 +57,9 @@ export default function AdminNav({ placement, role }: { placement: "bar" | "side
             <Link
               key={t.href}
               href={t.href}
+              onClick={(e) => {
+                if (!e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) setPending(t.href);
+              }}
               aria-current={active ? "page" : undefined}
               className={clsx(
                 "group relative flex min-h-11 items-center gap-3 rounded-md px-3 font-sans text-[15px] transition-colors",
@@ -87,6 +95,9 @@ export default function AdminNav({ placement, role }: { placement: "bar" | "side
           <Link
             key={t.href}
             href={t.href}
+            onClick={(e) => {
+              if (!e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) setPending(t.href);
+            }}
             aria-current={active ? "page" : undefined}
             className={clsx(
               "flex min-h-16 flex-col items-center justify-center gap-1.5 font-mono text-xs uppercase tracking-widest",

@@ -81,7 +81,7 @@ export default async function TicketPage({ params }: { params: { code: string } 
                   </span>
                 </div>
                 <h1
-                  className="mt-8 font-display uppercase leading-[0.88] tracking-tight text-fg"
+                  className="mt-8 font-display uppercase leading-[0.92] tracking-tight text-fg"
                   style={{ fontSize: "clamp(3rem, 9vw, 6rem)" }}
                 >
                   {titleLines(event.title).map((line) => (

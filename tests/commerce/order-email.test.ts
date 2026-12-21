@@ -102,3 +102,37 @@ describe("hidden ticket counts", () => {
     expect(publicLeft(-2, 1)).toBe(0);
   });
 });
+
+describe("theme wipe shapes", () => {
+  it("gives every frame the same number of points, so the browser can tween them", async () => {
+    const { wipeFrames } = await import("@/lib/theme-wipe");
+    for (const mode of ["dark", "light"] as const) {
+      const frames = wipeFrames(mode, 40, 860, 1440, 900);
+      const counts = new Set(frames.map((f) => f.split(",").length));
+      expect(counts.size).toBe(1);
+      expect(frames.every((f) => f.startsWith("polygon(") && !f.includes("NaN"))).toBe(true);
+    }
+  });
+
+  it("ends covering every corner of the window, wherever the button is", async () => {
+    const { wipeFrames } = await import("@/lib/theme-wipe");
+    for (const mode of ["dark", "light"] as const) {
+      for (const [x, y, w, h] of [[40, 860, 1440, 900], [350, 30, 390, 800], [960, 540, 1920, 1080]]) {
+        const last = wipeFrames(mode, x, y, w, h).at(-1)!;
+        const pts = last.slice(8, -1).split(",").map((p) => p.trim().split(" ").map(parseFloat));
+        const far = Math.hypot(Math.max(x, w - x), Math.max(y, h - y));
+        // every point at least as far out as the farthest corner, with a ring of them
+        expect(Math.min(...pts.map(([px, py]) => Math.hypot(px - x, py - y)))).toBeGreaterThan(far * 1.3);
+      }
+    }
+  });
+});
+
+describe("sample email", () => {
+  it("is labelled as a sample in the subject and the body", () => {
+    const m = buildOrderEmail(order(), event, site, { sample: true });
+    expect(m.subject.startsWith("Sample: ")).toBe(true);
+    expect(m.html).toContain("Sample only.");
+    expect(buildOrderEmail(order(), event, site).html).not.toContain("Sample only.");
+  });
+});

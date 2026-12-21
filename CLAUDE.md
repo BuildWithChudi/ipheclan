@@ -258,3 +258,39 @@ nothing unless the shop switch is on and there is at least one product.
 Every link or button in the admin changes on hover. Row links use
 `-mx-3 px-3 hover:bg-fg/[0.05]`; card links lift and brighten their border.
 When adding one, give it a hover state in the same commit.
+
+## Type: Anton is tall
+
+Anton's capitals are 0.86 of the font size. Any display heading that can wrap
+or has a `<br />` needs `leading-[0.9]` or more, or the lines touch. This was
+missed once (20 Dec 2026) because the check ran in a fallback font: Google
+Fonts was unreachable in the test environment. Check type with the real
+fonts loaded, always.
+
+## Admin feel
+
+- `app/admin/(panel)/loading.tsx` is the skeleton shown while a page's data
+  loads. It fades in after 140 ms so fast loads never flash it.
+- `components/admin/NavProgress.tsx` is the hairline at the top. `AdminNav`
+  lights the tapped tab before the page arrives.
+- The admin keeps the system pointer on purpose: it is a tool full of text
+  fields, selects and small targets, and it is used on phones at a door.
+- Theme switch: `ThemeToggle` + `lib/theme-wipe.ts`. View Transitions API,
+  with the new theme revealed through a tweened polygon from the button
+  (tendrils for dark, rays for light). No support or reduced motion: instant.
+- Admin home opens with a greeting and one sentence built from real numbers
+  (`homeNudge`). Do not put invented claims in it.
+- Events page, owners only: "Send me a sample" emails the ticket email with
+  made-up order details to the signed-in admin. Nothing is saved.
+
+## Layout rules that have bitten
+
+- A 12-column grid's gaps alone need 11 x gap of width. `gap-24` (96px) only
+  fits from `xl` up; at 1024 it pushed pages sideways. Use `md:gap-16 xl:gap-24`.
+- `grid-cols-[1.1fr_0.9fr]` lets a long word widen its column. Write
+  `minmax(0,1.1fr)`.
+- A `truncate` span inside a flex row needs `min-w-0` too.
+- Never export a constant from a `"use client"` file for a server component
+  to read. The server gets a reference, not the value (`lib/admin-theme.ts`).
+- Per-letter reveal wrappers (`inline-block overflow-hidden`) need
+  `pr-[0.04em] -mr-[0.04em]`, or `tracking-tight` shaves the last letter.

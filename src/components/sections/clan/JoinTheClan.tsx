@@ -121,7 +121,7 @@ export default function JoinTheClan() {
             transition={{ duration: 0.6 }}
             className="font-mono text-xs uppercase tracking-widest text-muted"
           >
-            <span aria-hidden className="block h-px w-12 bg-fg/40" />
+            <span aria-hidden className="mx-auto block h-px w-12 bg-fg/40" />
           </motion.p>
 
           <motion.h2

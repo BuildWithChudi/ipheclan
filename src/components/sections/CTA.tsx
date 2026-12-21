@@ -30,7 +30,7 @@ export default function CTA() {
 
       <h2
         aria-label={LINES.join(" ")}
-        className="mt-8 font-display uppercase leading-[0.85] tracking-tight text-fg"
+        className="mt-8 font-display uppercase leading-[0.92] tracking-tight text-fg"
         style={{ fontSize: "clamp(3rem, 12vw, 12rem)" }}
       >
         {LINES.map((line, i) => (
@@ -59,7 +59,7 @@ export default function CTA() {
         initial={{ opacity: 0, y: 20 }}
         animate={inView ? { opacity: 1, y: 0 } : undefined}
         transition={{ delay: 0.5, duration: 0.7 }}
-        className="mx-auto mt-10 max-w-xl font-sans text-base text-muted sm:text-lg"
+        className="mx-auto mt-10 max-w-xl text-pretty font-sans text-base text-muted sm:text-lg"
       >
         Millions watch. The Clan is the part that talks back. Come and join
         in.

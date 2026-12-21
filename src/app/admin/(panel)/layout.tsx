@@ -1,8 +1,11 @@
+import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import AdminNav from "@/components/admin/AdminNav";
-import ThemeToggle, { THEME_COOKIE, type AdminTheme } from "@/components/admin/ThemeToggle";
+import NavProgress from "@/components/admin/NavProgress";
+import ThemeToggle from "@/components/admin/ThemeToggle";
+import { THEME_COOKIE, type AdminTheme } from "@/lib/admin-theme";
 import { redirect } from "next/navigation";
 import { requireAdmin, stillAdmin } from "@/lib/commerce/auth";
 import { getRepo } from "@/lib/commerce/repo";
@@ -66,6 +69,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       data-theme={theme}
       className="min-h-screen bg-bg text-fg transition-colors duration-300 md:grid md:grid-cols-[15rem_minmax(0,1fr)]"
     >
+      <Suspense fallback={null}>
+        <NavProgress />
+      </Suspense>
       {/* Wide screens: a side rail that stays put. Every destination is one
           click away and labelled, and the page itself gets the full width. */}
       <aside className="sticky top-0 hidden h-screen flex-col justify-between border-r border-line px-4 py-6 md:flex">

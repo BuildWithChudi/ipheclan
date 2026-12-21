@@ -52,13 +52,13 @@ export default function FinalCTA() {
 
       <h2
         aria-label={HEADLINE}
-        className="mt-8 font-display uppercase leading-[0.85] tracking-tight text-fg"
+        className="mt-8 font-display uppercase leading-[0.92] tracking-tight text-fg"
         style={{ fontSize: "clamp(4rem, 18vw, 18rem)" }}
       >
         {HEADLINE.split("").map((char, i) => (
           <span
             key={`${char}-${i}`}
-            className="inline-block overflow-hidden pb-[0.05em] align-bottom"
+            className="-mr-[0.04em] inline-block overflow-hidden pb-[0.05em] pr-[0.04em] align-bottom"
             aria-hidden
           >
             <motion.span

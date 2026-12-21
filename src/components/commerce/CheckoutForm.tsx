@@ -146,7 +146,7 @@ export default function CheckoutForm(props: Props) {
             <Field label="Email" name="email" type="email" inputMode="email" autoComplete="email" required
               error={state.fields?.email} hint="Check it's right. Your order is saved under it." />
             <Field label="Phone or WhatsApp" name="phone" type="tel" inputMode="tel" autoComplete="tel"
-              placeholder="e.g. +234 801 234 5678" required error={state.fields?.phone} />
+              placeholder="+234 801 234 5678" required error={state.fields?.phone} />
             <Field label="City" name="city" autoComplete="address-level2" optional error={state.fields?.city} />
             <Field label="Instagram" name="instagram" optional placeholder="@handle" autoCapitalize="none"
               autoCorrect="off" error={state.fields?.instagram} />

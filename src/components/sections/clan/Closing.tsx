@@ -26,7 +26,7 @@ export default function Closing() {
         {WORDS.map((word, i) => (
           <span
             key={`${word}-${i}`}
-            className="inline-block overflow-hidden pb-[0.05em] align-bottom"
+            className="-mr-[0.04em] inline-block overflow-hidden pb-[0.05em] pr-[0.04em] align-bottom"
             aria-hidden
           >
             <motion.span

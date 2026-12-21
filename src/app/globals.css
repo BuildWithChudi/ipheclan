@@ -311,3 +311,74 @@
 .transition-wait > span {
   animation: transition-wait-run 1.1s cubic-bezier(0.76, 0, 0.24, 1) infinite;
 }
+
+/* ---- Admin: theme switch --------------------------------------------------
+   The old page stays put and the new one is revealed through a growing shape
+   (components/admin/ThemeToggle.tsx sets the shape). Colours must not fade
+   underneath while that happens, or the edge of the shape goes muddy. */
+html[data-wipe]::view-transition-old(root),
+html[data-wipe]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html[data-wipe]::view-transition-old(root) {
+  z-index: 1;
+}
+html[data-wipe]::view-transition-new(root) {
+  z-index: 2;
+}
+html[data-wipe] *,
+html[data-wipe] *::before,
+html[data-wipe] *::after {
+  transition: none !important;
+}
+
+/* ---- Admin: loading skeleton and the progress hairline -------------------- */
+.admin-skeleton {
+  opacity: 0;
+  animation: sk-in 0.25s ease-out 0.14s forwards;
+}
+.admin-skeleton .sk {
+  border-radius: 2px;
+  background: rgb(var(--c-fg) / 0.07);
+  animation: sk-pulse 1.3s ease-in-out infinite;
+}
+@keyframes sk-in {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes sk-pulse {
+  50% {
+    background: rgb(var(--c-fg) / 0.13);
+  }
+}
+.nav-progress {
+  transform: scaleX(0);
+  opacity: 0;
+}
+.nav-progress.going {
+  opacity: 1;
+  transform: scaleX(0.9);
+  transition: transform 8s cubic-bezier(0.05, 0.7, 0.1, 1);
+}
+.nav-progress.done {
+  opacity: 0;
+  transform: scaleX(1);
+  transition: transform 0.2s ease-out, opacity 0.3s ease-out 0.15s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-skeleton .sk {
+    animation: none;
+  }
+  .nav-progress.going {
+    transition: none;
+  }
+}
+[data-admin-root] main {
+  transition: opacity 0.2s ease-out;
+}
+[data-admin-root][data-nav="going"] main {
+  opacity: 0.45;
+  transition: opacity 0.25s ease-out 0.12s;
+}

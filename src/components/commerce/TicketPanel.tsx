@@ -94,7 +94,7 @@ export default function TicketPanel({
 
   return (
     <section id="tickets" className="relative w-full scroll-mt-20 border-t border-line bg-bg px-6 py-20 md:px-10 md:py-28">
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-24">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-16 xl:gap-24">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -151,8 +151,7 @@ export default function TicketPanel({
           ) : (
             <div aria-live="polite" aria-atomic>
               <p
-                className="mt-6 font-display uppercase leading-[0.82] tracking-tight text-fg"
-                style={{ fontSize: "clamp(4.5rem, 17vw, 12rem)" }}
+                className="mt-6 font-display text-[clamp(4.5rem,17vw,12rem)] uppercase leading-[0.92] tracking-tight text-fg lg:text-[clamp(4.5rem,12vw,12rem)]"
               >
                 {soldOut ? (
                   <>
@@ -187,7 +186,7 @@ export default function TicketPanel({
           {!soldOut && ticket && checkoutOpen ? (
             <Tilt className="w-full lg:max-w-lg lg:self-end">
               <div className="ticket-stub border border-fg/20 bg-surface">
-                <div className="flex flex-col gap-1.5 px-6 pt-6 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-9 sm:pt-8">
+                <div className="flex flex-col gap-1.5 px-6 pt-6 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-9 sm:pt-8 lg:flex-col lg:items-start lg:gap-1.5 xl:flex-row xl:items-center xl:gap-4">
                   <span className="whitespace-nowrap font-mono text-xs uppercase tracking-widest text-muted">Iphe Clan · Admit one</span>
                   <span className="whitespace-nowrap font-mono text-xs uppercase tracking-widest text-fg">{eventLine}</span>
                 </div>

@@ -15,7 +15,7 @@ const STATUS_STYLE: Record<OrderStatus, string> = {
 
 function Stat({ name, value, sub }: { name: string; value: string; sub?: string }) {
   return (
-    <div className={`${card} flex h-full flex-col justify-between gap-6 p-5`}>
+    <div className={`${card} flex h-full flex-col gap-6 p-5`}>
       <p className={label}>{name}</p>
       <div>
         <p
@@ -28,6 +28,42 @@ function Stat({ name, value, sub }: { name: string; value: string; sub?: string 
       </div>
     </div>
   );
+}
+
+/**
+ * One honest sentence about where things stand: how long to go and how the
+ * room is filling. Facts from the database only, nothing made up.
+ */
+function homeNudge(
+  e: { title: string; startsAt: string | null; sold: number; left: number; live: boolean } | null,
+  today: number,
+  todayKey: string,
+  dayKey: (d: Date) => string
+): string | null {
+  if (!e) return "No event yet. Add one under Events.";
+  const room = e.sold + e.left;
+  const name = e.title.replace(/\s+·\s+/g, ", ");
+  let when = "";
+  if (e.startsAt) {
+    const start = new Date(e.startsAt);
+    const key = dayKey(start);
+    const days = Math.round((Date.parse(`${key}T00:00:00Z`) - Date.parse(`${todayKey}T00:00:00Z`)) / 86_400_000);
+    when =
+      days < 0 ? `${name} is done.` : days === 0 ? `${name} is today. The door screen is the yellow button.` : days === 1 ? `${name} is tomorrow.` : `${days} days to ${name}.`;
+    if (days < 0) return `${when} ${e.sold} ${e.sold === 1 ? "person" : "people"} had a ticket.`;
+  }
+  if (!e.live) return `${when} It is still a draft, so nobody can buy yet.`.trim();
+  const sales =
+    room > 0 && e.left === 0
+      ? "Sold out. Every spot is taken."
+      : e.sold === 0
+        ? "No tickets sold yet. The first one is the hardest."
+        : e.left <= 5
+          ? `${e.left} ${e.left === 1 ? "spot" : "spots"} left. Nearly there.`
+          : e.sold * 2 >= room
+            ? `Past halfway: ${e.sold} of ${room} sold.`
+            : `${e.sold} sold so far${today > 0 ? `, ${today} of them today` : ""}.`;
+  return `${when} ${sales}`.trim();
 }
 
 export default async function AdminHome() {
@@ -71,9 +107,21 @@ export default async function AdminHome() {
     ? stats.moneyIn.map((m) => formatMoney(m.amountMinor, m.currency)).join(" + ")
     : formatMoney(0, settings.currency);
 
+  // A line that knows what day it is. Lagos time, like everything else here.
+  const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "numeric", hour12: false }).format(new Date()));
+  const hello = hour < 5 ? "Still up." : hour < 12 ? "Good morning." : hour < 17 ? "Good afternoon." : "Good evening.";
+  const dateLine = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, weekday: "long", day: "numeric", month: "long" }).format(new Date());
+  const focusEvent = focus ? await repo.getEvent(focus.eventId).catch(() => null) : null;
+  const nudge = homeNudge(focus ? { title: focus.title, startsAt: focusEvent?.startsAt ?? null, sold: focus.sold, left: focus.left, live: focus.status === "published" } : null, today, todayKey, dayKey);
+
   return (
     <div className="flex flex-col gap-10">
-      <section className="grid grid-cols-2 gap-3 md:flex md:flex-wrap">
+      <header>
+        <p className={label}>{dateLine} · Lagos</p>
+        <h1 className="mt-3 font-display text-5xl uppercase leading-[0.95] tracking-tight text-fg sm:text-6xl">{hello}</h1>
+        {nudge ? <p className="mt-3 max-w-xl font-sans text-base leading-relaxed text-muted">{nudge}</p> : null}
+      </header>
+      <section className="grid grid-cols-2 gap-3 lg:flex lg:flex-wrap">
         <Link href="/admin/door" className={`${btnPrimary} col-span-2`}>
           Open door scanner
         </Link>

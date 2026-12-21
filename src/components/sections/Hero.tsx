@@ -122,7 +122,7 @@ export default function Hero() {
         </div>
 
         <motion.p
-          className="mt-8 font-mono text-xs uppercase tracking-widest text-muted sm:text-sm"
+          className="mt-8 text-balance font-mono text-xs uppercase tracking-widest text-muted sm:text-sm"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4, duration: 0.7 }}

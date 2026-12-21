@@ -306,7 +306,7 @@ export default async function EventPage({ params }: Props) {
         <section className="relative w-full bg-bg px-6 pb-24 md:px-10 md:pb-32">
           <div className="mx-auto grid max-w-7xl grid-cols-1 gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-24">
             <Reveal>
-              <h2 className={displayHeading} style={{ fontSize: "clamp(2.5rem, 6vw, 5rem)" }}>
+              <h2 className={`${displayHeading} text-balance`} style={{ fontSize: "clamp(2.5rem, 6vw, 5rem)" }}>
                 Before you buy
               </h2>
               <p className="mt-6 max-w-xs font-sans text-base text-fg/65">

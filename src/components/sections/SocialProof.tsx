@@ -110,8 +110,9 @@ export default function SocialProof() {
           <div key={stat.platform} data-stat className="flex flex-col">
             <div className="h-px w-full bg-line" />
             <div
-              className="mt-6 flex items-baseline font-display leading-none tracking-tight text-fg"
-              style={{ fontSize: "clamp(4rem, 8vw, 7rem)" }}
+              // Five across from lg up: the size follows the column, or
+              // "500K+" runs into its neighbour between 1024 and 1500 wide.
+              className="mt-6 flex items-baseline font-display text-[clamp(4rem,8vw,7rem)] leading-none tracking-tight text-fg lg:text-[clamp(3rem,6vw,7rem)]"
             >
               <span data-number data-target={stat.value}>
                 {stat.value}

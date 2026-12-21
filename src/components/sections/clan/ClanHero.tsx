@@ -33,7 +33,7 @@ export default function ClanHero() {
 
       <h1
         aria-label={LINES.join(" ")}
-        className="mt-8 font-display uppercase leading-[0.85] tracking-tight text-fg"
+        className="mt-8 font-display uppercase leading-[0.92] tracking-tight text-fg"
         style={{ fontSize: "clamp(3.5rem, 15vw, 15rem)" }}
       >
         {LINES.map((line, i) => (

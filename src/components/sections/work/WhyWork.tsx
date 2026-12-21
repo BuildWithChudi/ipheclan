@@ -6,7 +6,7 @@ export default function WhyWork() {
   return (
     <section className="relative w-full bg-bg px-6 py-24 md:px-10 md:py-40">
       <div className="mx-auto max-w-7xl">
-        <div className="grid grid-cols-1 gap-12 md:grid-cols-12 md:gap-16 lg:gap-24">
+        <div className="grid grid-cols-1 gap-12 md:grid-cols-12 md:gap-16 xl:gap-24">
           <div className="md:col-span-5">
             <motion.p
               initial={{ opacity: 0, y: 16 }}

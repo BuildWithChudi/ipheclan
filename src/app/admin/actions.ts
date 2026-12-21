@@ -2,15 +2,16 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { getDeps } from "@/lib/commerce/app";
+import { getDeps, requestOrigin } from "@/lib/commerce/app";
 import { createLogin, devSignIn, requireAdmin, signIn, signOut } from "@/lib/commerce/auth";
 import { adminEmails, resendEnv, siteUrl, supabaseEnv } from "@/lib/commerce/env";
-import { sendRestockEmails } from "@/lib/commerce/email";
+import { sendOrderEmail, sendRestockEmails } from "@/lib/commerce/email";
 import { formatMoney, slugify, zonedInputToIso } from "@/lib/commerce/format";
 import { getRepo } from "@/lib/commerce/repo";
 import { checkIn, publishBlockers, refundOrder, unitsLeft } from "@/lib/commerce/service";
 import { storeProductPhoto } from "@/lib/commerce/storage";
 import { PRODUCT_BUCKET } from "@/lib/commerce/supabase";
+import type { OrderDetail } from "@/lib/commerce/types";
 import type { CheckInResult, DeliveryZone, Guest, ProductKind, ProductStatus } from "@/lib/commerce/types";
 
 export type AdminFormState = { ok?: boolean; message?: string; fields?: Record<string, string> };
@@ -399,4 +400,56 @@ export async function notifyWaitlistAction(_prev: AdminFormState, form: FormData
     return { message: `Emailed ${result.sent.length} of ${waiting.length}. ${result.stopped}${left ? ` ${left} still to tell.` : ""}` };
   }
   return { ok: true, message: `Emailed ${result.sent.length} ${result.sent.length === 1 ? "person" : "people"}. They will not be emailed about this again.` };
+}
+
+
+// ---- sample email -----------------------------------------------------------
+
+/**
+ * Sends the signed-in admin a copy of the ticket email, filled with made-up
+ * order details for the next event. Nothing is saved, no ticket exists, and
+ * the code in it opens nothing. It is for checking how the email looks.
+ */
+export async function sendSampleEmailAction(_prev: AdminFormState, _form: FormData): Promise<AdminFormState> {
+  void _form;
+  const admin = requireAdmin();
+  if (!resendEnv()) return { message: "Email is not connected yet, so there is nothing to send." };
+  const repo = await getRepo();
+  const events = await repo.listEvents({});
+  const event =
+    events.find((e) => e.status === "published" && e.startsAt && new Date(e.startsAt).getTime() > Date.now()) ?? events[0] ?? null;
+  if (!event) return { message: "Add an event first. The sample uses its name, date and place." };
+  const ticket = (await repo.listProducts({})).find((p) => p.kind === "ticket" && p.eventId === event.id);
+  const price = ticket?.priceMinor ?? 0;
+  const now = new Date().toISOString();
+  const order = {
+    id: "sample",
+    number: "IPH-SAMPLE",
+    status: "paid",
+    customerId: "sample",
+    eventId: event.id,
+    currency: ticket?.currency ?? "NGN",
+    subtotalMinor: price,
+    deliveryMinor: 0,
+    totalMinor: price,
+    shipping: null,
+    reservedUntil: now,
+    provider: null,
+    providerRef: null,
+    paymentRef: null,
+    refundRef: null,
+    paidAt: now,
+    refundedAt: null,
+    attention: null,
+    createdAt: now,
+    customer: { id: "sample", email: admin.email, name: "Sample Guest", phone: "", city: "", country: "", instagram: "", marketingConsent: false, consentAt: null, createdAt: now },
+    items: [{ id: "sample", productId: ticket?.id ?? "sample", variantId: null, kind: "ticket", name: ticket?.name ?? "Ticket", variantName: null, unitPriceMinor: price, quantity: 1 }],
+    tickets: [{ id: "sample", code: "SAMPLE000000", orderId: "sample", eventId: event.id, productId: ticket?.id ?? "sample", holderName: "Sample Guest", status: "valid", checkedInAt: null, checkedInBy: null, createdAt: now }],
+  } as unknown as OrderDetail;
+  try {
+    await sendOrderEmail(order, event, requestOrigin(), { sample: true });
+  } catch (err) {
+    return { message: `The email service refused it: ${err instanceof Error ? err.message.slice(0, 160) : "unknown reason"}` };
+  }
+  return { ok: true, message: `Sent to ${admin.email}. Check spam too if it is not in the inbox.` };
 }

@@ -195,7 +195,7 @@ export default function Select({
         data-cursor="hover"
         className={`${TRIGGER[variant]} ${tone} ${focus} inline-flex items-center justify-between gap-3 text-left transition-colors ${open ? "!border-fg" : ""}`}
       >
-        <span className="truncate">{selected?.label}</span>
+        <span className="min-w-0 truncate">{selected?.label}</span>
         <ChevronDown
           aria-hidden
           size={16}

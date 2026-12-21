@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { PageHead, PaymentNotice } from "@/components/admin/Notices";
+import SampleEmail from "@/components/admin/SampleEmail";
 import Switch from "@/components/admin/Switch";
+import { resendEnv } from "@/lib/commerce/env";
 import { btnGhost, card, label, pill, pillOn } from "@/components/admin/ui";
 import { requireAdmin } from "@/lib/commerce/auth";
 import { formatDateTime, formatMoney } from "@/lib/commerce/format";
@@ -10,7 +12,7 @@ import { publishBlockers, unitsLeft } from "@/lib/commerce/service";
 import { setEventStatusAction } from "../../actions";
 
 export default async function EventsAdminPage() {
-  requireAdmin();
+  const admin = requireAdmin();
   const repo = await getRepo();
   await repo.expireOrders();
   const [events, products] = await Promise.all([repo.listEvents(), repo.listProducts()]);
@@ -114,6 +116,7 @@ export default async function EventsAdminPage() {
           })}
         </ul>
       )}
+      {admin.role === "owner" ? <SampleEmail to={admin.email} emailOn={!!resendEnv()} /> : null}
     </div>
   );
 }

@@ -56,7 +56,7 @@ export default function PageHero({
 
       <h1
         aria-label={title.join(", ")}
-        className="mt-7 font-display uppercase leading-[0.88] tracking-tight text-fg"
+        className="mt-7 font-display uppercase leading-[0.92] tracking-tight text-fg"
         style={{ fontSize: `clamp(3.25rem, ${vw}vw, 11.5rem)` }}
       >
         {title.map((line, i) => (

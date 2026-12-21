@@ -53,7 +53,7 @@ export default function WaitlistForm({
           type="tel"
           inputMode="tel"
           autoComplete="tel"
-          placeholder="e.g. +234 801 234 5678"
+          placeholder="+234 801 234 5678"
           optional
           error={state.fields?.phone}
         />

@@ -123,7 +123,7 @@ export default async function EventsPage() {
                                   ? "Sold out · Waitlist open"
                                   : SHOW_SPOTS
                                     ? `${left} of ${capacity} spots left`
-                                    : "On sale now"}
+                                    : "Limited spots"}
                               </span>
                               {ticket ? <span className="text-fg">{formatMoney(ticket.priceMinor, ticket.currency)}</span> : null}
                             </div>

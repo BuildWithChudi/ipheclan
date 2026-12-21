@@ -38,7 +38,7 @@ export default function NotFound() {
       {/* Display headline — masked line reveal */}
       <h1
         aria-label={LINES.join(" ")}
-        className="mt-8 font-display uppercase leading-[0.85] tracking-tight text-fg"
+        className="mt-8 font-display uppercase leading-[0.92] tracking-tight text-fg"
         style={{ fontSize: "clamp(3rem, 12vw, 12rem)" }}
       >
         {LINES.map((line, i) => (
