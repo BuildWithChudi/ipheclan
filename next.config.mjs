@@ -28,6 +28,7 @@ const nextConfig = {
     // The share card reads its font from disk at request time.
     outputFileTracingIncludes: {
       "/t/[code]/card": ["./src/assets/fonts/**"],
+      "/t/[code]/wallpaper": ["./src/assets/fonts/**"],
     },
   },
   images: {

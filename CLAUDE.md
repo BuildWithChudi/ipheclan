@@ -294,3 +294,21 @@ fonts loaded, always.
   to read. The server gets a reference, not the value (`lib/admin-theme.ts`).
 - Per-letter reveal wrappers (`inline-block overflow-hidden`) need
   `pr-[0.04em] -mr-[0.04em]`, or `tracking-tight` shaves the last letter.
+
+## Ticket extras (21 Dec 2026)
+
+- Ticket page: "WhatsApp it" is a `wa.me/?text=` link with no number, so the
+  buyer picks "Message yourself". Never put the buyer's phone in that page:
+  anyone holding the link can open it.
+- `/t/<code>/wallpaper` is the ticket as a 1170x2532 lock screen, QR included.
+  It is private like the ticket. `/t/<code>/card` is the public share card
+  and must never carry the QR or the code.
+- Door screen greets a good scan by first name; the instruction to the
+  scanner ("Let them in") sits under it.
+- Checkout shows Paystack's fee when `FEE_PAID_BY_BUYER` is true
+  (`lib/commerce/display.ts`). It mirrors a switch in the Paystack dashboard.
+- Event page in admin, after the start time: "Thank everyone who came" emails
+  the people scanned in. The owner types the words; links are refused.
+- `gmailDarkProof()` in `email.ts` is a TRIAL fix for the Gmail app in dark
+  mode. Only "Sample B" from the admin uses it. Do not switch it on for
+  buyers until someone has looked at Sample B in the real Gmail app.

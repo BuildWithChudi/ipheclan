@@ -136,3 +136,53 @@ describe("sample email", () => {
     expect(buildOrderEmail(order(), event, site).html).not.toContain("Sample only.");
   });
 });
+
+describe("Gmail dark-mode trial", () => {
+  it("is off for real buyers and changes nothing they receive", () => {
+    const plain = buildOrderEmail(order(), event, site, { qr: "attached" }).html;
+    expect(plain).not.toContain("mix-blend-mode");
+    expect(plain).not.toContain('class="gs"');
+  });
+
+  it("wraps the words, never the QR picture or the button, and keeps all the facts", async () => {
+    const { gmailDarkProof } = await import("@/lib/commerce/email");
+    const plain = buildOrderEmail(order(), event, site, { qr: "attached" });
+    const trial = buildOrderEmail(order(), event, site, { qr: "attached", gmailTrial: true });
+    expect(trial.html).toBe(gmailDarkProof(plain.html));
+    expect(trial.html).toContain("u + .body .gs{background:#000;mix-blend-mode:screen}");
+    // the picture and the button are not inside a blend wrapper
+    expect(trial.html).not.toMatch(/class="gd">(?:(?!<\/td>)[\s\S])*<img/);
+    expect(trial.html).not.toMatch(/bgcolor="#EAFE07"[^>]*><div class="gs"/);
+    // same words in the same order once the wrappers are taken out
+    const strip = (h: string) => h.replace(/<style>[\s\S]*?<\/style>/, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+    expect(strip(trial.html)).toBe(strip(plain.html));
+    // every open wrapper is closed
+    expect(trial.html.split('<div class="gs">').length).toBe(trial.html.split("</div></div></td>").length);
+    expect(Buffer.byteLength(trial.html)).toBeLessThan(60_000);
+  });
+});
+
+describe("thank-you email", () => {
+  it("carries the owner's words, escaped, and nothing else", async () => {
+    const { buildThanksEmail } = await import("@/lib/commerce/email");
+    const m = buildThanksEmail(event, "Ada", "You made it <special>.\n\nSee you at the next one.", site);
+    expect(m.subject).toBe("Thank you: Meet & Greet <Lagos>");
+    expect(m.html).toContain("Thank you, Ada.");
+    expect(m.html).toContain("You made it &lt;special&gt;.");
+    expect(m.html).not.toContain("<special>");
+    expect(m.text).toContain("See you at the next one.");
+    expect(buildThanksEmail(event, "", "Thanks for coming.", site).html).toContain("Thank you.");
+  });
+});
+
+describe("fee shown at checkout", () => {
+  it("matches what Paystack charged on the real test payment", async () => {
+    const { buyerFeeMinor } = await import("@/lib/commerce/display");
+    // 21 Dec 2026: a NGN 10,000 ticket was charged NGN 10,253.81.
+    expect(buyerFeeMinor(1_000_000, "NGN")).toBe(25_381);
+    expect(buyerFeeMinor(200_000, "NGN")).toBe(3_046); // under 2,500: no flat 100
+    expect(buyerFeeMinor(50_000_000, "NGN")).toBe(200_000); // capped at 2,000
+    expect(buyerFeeMinor(1_000_000, "USD")).toBeNull();
+    expect(buyerFeeMinor(0, "NGN")).toBeNull();
+  });
+});

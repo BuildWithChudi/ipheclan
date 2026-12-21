@@ -283,6 +283,7 @@ function VerdictPanel({ verdict, onClear }: { verdict: Verdict | null; onClear: 
 
   const ticket = "result" in verdict ? verdict.result.ticket : null;
   const good = verdict.kind === "ok";
+  const first = (ticket?.holderName.trim().split(/\s+/)[0] ?? "").slice(0, 18);
   const heading = {
     ok: "Let them in",
     already: "Already used",
@@ -298,8 +299,17 @@ function VerdictPanel({ verdict, onClear }: { verdict: Verdict | null; onClear: 
       className={`flex min-h-[9.5rem] flex-col justify-between gap-4 p-5 ${good ? "bg-accent text-ink" : "bg-danger text-white"}`}
     >
       <div>
-        <p className="font-display text-5xl uppercase leading-[0.9] tracking-tight">{heading}</p>
-        {ticket ? <p className="mt-3 font-sans text-xl font-semibold">{ticket.holderName}</p> : null}
+        {/* A good scan greets the guest by first name, big enough to read
+            out loud. The instruction to the scanner sits under it. */}
+        <p className="break-words font-display text-5xl uppercase leading-none tracking-tight">
+          {good && first ? `Welcome, ${first}.` : heading}
+        </p>
+        {ticket ? (
+          <p className="mt-3 font-sans text-xl font-semibold">
+            {good && first ? `${heading} · ` : ""}
+            {ticket.holderName}
+          </p>
+        ) : null}
         {verdict.kind === "already" && ticket?.checkedInAt ? (
           <p className="mt-1 font-sans text-base">
             Checked in at {formatDateTime(ticket.checkedInAt, ticket.event.timezone)}

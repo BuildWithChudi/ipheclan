@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import QRCode from "qrcode";
-import { CalendarPlus, MapPin } from "lucide-react";
+import { CalendarPlus, MapPin, MessageCircle } from "lucide-react";
 import CopyLink from "@/components/commerce/CopyLink";
 import Reveal from "@/components/commerce/Reveal";
 import ShareCard from "@/components/commerce/ShareCard";
+import { SaveWallpaper } from "@/components/commerce/TicketKeep";
 import Tilt from "@/components/commerce/Tilt";
 import { eyebrow } from "@/components/commerce/ui";
 import { requestOrigin } from "@/lib/commerce/app";
@@ -50,6 +51,18 @@ export default async function TicketPage({ params }: { params: { code: string } 
 
   const calendar = valid ? calendarHref(event, `${requestOrigin()}/t/${ticket.code}`) : null;
   const maps = valid ? mapsUrl(event) : null;
+  // No phone number in the link: WhatsApp opens its chat picker and the buyer
+  // chooses "Message yourself". The buyer's number is never put in this page.
+  const whatsapp = `https://wa.me/?text=${encodeURIComponent(
+    [
+      `My ticket: ${event.title}`,
+      event.startsAt ? `${formatEventDate(event.startsAt, event.timezone)}, ${formatEventTime(event.startsAt, event.timezone)}` : "",
+      event.venue ? [event.venue, event.address].filter(Boolean).join(", ") : "",
+      `${requestOrigin()}/t/${ticket.code}`,
+    ]
+      .filter(Boolean)
+      .join("\n")
+  )}`;
   const action =
     "inline-flex min-h-12 items-center justify-center gap-2.5 whitespace-nowrap rounded-full border border-fg/30 px-4 font-mono text-xs uppercase tracking-widest text-fg transition-colors hover:border-fg";
 
@@ -152,6 +165,17 @@ export default async function TicketPage({ params }: { params: { code: string } 
                   The QR code is the ticket: whoever shows it first gets in.
                   Keep it to yourself. Bookmark this page or screenshot it so
                   you have it at the door, even with no signal.
+                </p>
+                {/* Two ways to have it on the day without hunting for an email. */}
+                <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
+                  <a href={whatsapp} target="_blank" rel="noopener noreferrer" data-cursor="hover" className={action}>
+                    <MessageCircle size={15} strokeWidth={1.5} />
+                    WhatsApp it
+                  </a>
+                  <SaveWallpaper src={`/t/${ticket.code}/wallpaper`} className={action} />
+                </div>
+                <p className="-mt-3 max-w-xl font-sans text-sm leading-relaxed text-fg/55">
+                  WhatsApp it to yourself (open &ldquo;Message yourself&rdquo;), or set it as your lock screen for the day.
                 </p>
                 {calendar || maps ? (
                   <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">

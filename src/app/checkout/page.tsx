@@ -1,4 +1,4 @@
-import { paymentMerchantName } from "@/lib/commerce/env";
+import { paymentMerchantName, paymentProviderName } from "@/lib/commerce/env";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -7,6 +7,7 @@ import MagneticCTA from "@/components/MagneticCTA";
 import { displayHeading, eyebrow } from "@/components/commerce/ui";
 import { CurrencyProvider } from "@/components/commerce/Currency";
 import { checkoutOpen, paymentLabel } from "@/lib/commerce/app";
+import { FEE_PAID_BY_BUYER } from "@/lib/commerce/display";
 import { getCurrencyState } from "@/lib/commerce/currency";
 import { countryName, formatEventDate, formatEventTime } from "@/lib/commerce/format";
 import { getRepo } from "@/lib/commerce/repo";
@@ -55,6 +56,7 @@ function Closed({ heading, body, href, cta }: { heading: string; body: string; h
 
 export default async function CheckoutPage({ searchParams }: Props) {
   const repo = await getRepo();
+  const feeOnTop = FEE_PAID_BY_BUYER && paymentProviderName() === "paystack";
   const eventSlug = one(searchParams.event);
   const productSlug = one(searchParams.product);
   const qty = Math.max(1, Math.min(20, Number.parseInt(one(searchParams.qty), 10) || 1));
@@ -90,6 +92,7 @@ export default async function CheckoutPage({ searchParams }: Props) {
         delivery={[]}
         payBy={paymentLabel()}
         merchantName={paymentMerchantName()}
+        feeOnTop={feeOnTop}
       />
     );
   } else if (productSlug) {
@@ -111,6 +114,7 @@ export default async function CheckoutPage({ searchParams }: Props) {
         mode="shop"
         payBy={paymentLabel()}
         merchantName={paymentMerchantName()}
+        feeOnTop={feeOnTop}
         title={product.name}
         subtitle="Delivered to you"
         currency={product.currency}

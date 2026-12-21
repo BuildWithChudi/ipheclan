@@ -56,7 +56,7 @@ a[x-apple-data-detectors]{color:inherit!important;text-decoration:none!important
 </style>
 <!--<![endif]-->
 </head>
-<body bgcolor="${C.bg}" style="margin:0;padding:0;background:${C.bg};color:${C.fg}">
+<body class="body" bgcolor="${C.bg}" style="margin:0;padding:0;background:${C.bg};color:${C.fg}">
 <div style="display:none;max-height:0;max-width:0;overflow:hidden;opacity:0;mso-hide:all;font-size:1px;line-height:1px;color:${C.bg}">${esc(o.preheader)}${"&#847;&zwnj;&nbsp;".repeat(60)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.bg}" style="background:${C.bg}"><tr><td align="center" class="px" style="padding:36px 24px 44px">
 <!--[if mso]><table role="presentation" width="520" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
@@ -90,10 +90,10 @@ export function buildOrderEmail(
   order: OrderDetail,
   event: EventRecord | null,
   siteUrl: string,
-  opts: { qr?: QrSource; feeNote?: string | null; sample?: boolean } = {}
+  opts: { qr?: QrSource; feeNote?: string | null; sample?: boolean; gmailTrial?: boolean } = {}
 ) {
   const first = order.customer.name.trim().split(/\s+/)[0] || "there";
-  const subject = `${opts.sample ? "Sample: " : ""}${event ? `Your ticket: ${event.title}` : `Order ${order.number} confirmed`}`;
+  const subject = `${opts.sample ? (opts.gmailTrial ? "Sample B (Gmail dark trial): " : "Sample: ") : ""}${event ? `Your ticket: ${event.title}` : `Order ${order.number} confirmed`}`;
   const date = event?.startsAt ? formatEventDate(event.startsAt, event.timezone) : "";
   const time = event?.startsAt ? formatEventTime(event.startsAt, event.timezone) : "";
   const where = event ? [event.venue, event.address, event.city].filter(Boolean).join(", ") : "";
@@ -228,7 +228,39 @@ export function buildOrderEmail(
     .filter((l, n, a) => l !== "" || a[n - 1] !== "")
     .join("\n");
 
-  return { to: order.customer.email, subject, html, text };
+  return { to: order.customer.email, subject, html: opts.gmailTrial ? gmailDarkProof(html) : html, text };
+}
+
+/**
+ * TRIAL, not used for real buyers yet. The Gmail app in dark mode repaints a
+ * dark email as a light one. This applies the known counter-measures:
+ *  - backgrounds are also set as a one-colour gradient, which Gmail leaves
+ *    alone (it only rewrites plain background colours);
+ *  - each block of text sits in two wrappers whose blend modes cancel out
+ *    Gmail's recolouring, so light text stays light on the dark background.
+ * The rules only match inside Gmail (`u + .body`), so every other mail app
+ * ignores them. It cannot be checked outside the real Gmail app: send a
+ * sample from the admin and look. Until that looks right, buyers get the
+ * plain version.
+ */
+export function gmailDarkProof(html: string): string {
+  const keep = (hex: string) => `background:${hex};background-image:linear-gradient(${hex},${hex})`;
+  let out = html;
+  for (const hex of [C.bg, C.card, "#FAFAFA"]) out = out.split(`background:${hex}`).join(keep(hex));
+  // Accent-coloured labels would come out the wrong hue, so in Gmail they go white.
+  out = out.replace(/<td((?:(?!>)[\s\S])*color:#EAFE07[^>]*)>/g, (m, attrs: string) =>
+    /class="/.test(attrs) ? `<td${attrs.replace('class="', 'class="gw ')}>` : `<td class="gw"${attrs}>`
+  );
+  // Leaf cells that hold words: no nested table, no picture, not the button.
+  out = out.replace(/<td((?:(?!>)[\s\S])*)>((?:(?!<td|<table|<\/td>|<img)[\s\S])*)<\/td>/g, (m, attrs: string, inner: string) => {
+    const words = inner.replace(/<[^>]+>|&nbsp;|\s/g, "");
+    if (!words || /bgcolor="#EAFE07"/i.test(attrs)) return m;
+    return `<td${attrs}><div class="gs"><div class="gd">${inner}</div></div></td>`;
+  });
+  return out.replace(
+    "</style>",
+    "u + .body .gs{background:#000;mix-blend-mode:screen}\nu + .body .gd{background:#000;mix-blend-mode:difference}\nu + .body .gw,u + .body .gw a{color:#fff!important}\n</style>"
+  );
 }
 
 /** One PNG per ticket, to travel inside the email. Empty if drawing fails. */
@@ -262,7 +294,7 @@ export async function sendOrderEmail(
   order: OrderDetail,
   event: EventRecord | null,
   siteUrl: string,
-  opts: { feeNote?: string | null; sample?: boolean } = {}
+  opts: { feeNote?: string | null; sample?: boolean; gmailTrial?: boolean } = {}
 ): Promise<"sent" | "logged"> {
   const env = resendEnv();
   if (!env) {
@@ -379,6 +411,86 @@ export async function sendRestockEmails(
           : `The email service refused (${res.status}). Nobody else was emailed.`;
       console.error(`[commerce] restock email: Resend answered ${res.status}: ${body}`);
       return { sent, mode: "sent", stopped };
+    }
+    sent.push(...chunk.map((p) => p.email));
+  }
+  return { sent, mode: "sent", stopped: null };
+}
+
+/**
+ * The note that goes to everyone who was scanned in, after the event. The
+ * words are typed by the admin at send time: nothing here speaks for the
+ * client. Plain text in, escaped, line breaks kept.
+ */
+export function buildThanksEmail(event: EventRecord, first: string, message: string, siteUrl: string) {
+  const subject = `Thank you: ${event.title}`;
+  const paragraphs = message
+    .trim()
+    .split(/\n{2,}/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  const html = shell({
+    siteUrl,
+    title: subject,
+    preheader: paragraphs[0]?.slice(0, 110) ?? "Thank you for coming.",
+    tag: "Thank you",
+    rows: `
+  <tr><td class="hero" style="padding:34px 0 0;font-family:${DISPLAY};font-size:68px;line-height:62px;font-weight:800;text-transform:uppercase;color:${C.fg}">Thank you${first ? `, ${esc(first)}` : ""}.</td></tr>
+  ${paragraphs
+    .map(
+      (p, n) =>
+        `<tr><td style="padding:${n === 0 ? 20 : 14}px 0 0;font-family:${SANS};font-size:17px;line-height:27px;color:${n === 0 ? C.fg : C.muted}">${esc(p).replace(/\n/g, "<br>")}</td></tr>`
+    )
+    .join("")}
+  <tr><td style="padding:26px 0 36px;${label}">${esc(event.title)}</td></tr>`,
+  });
+  const text = [`Thank you${first ? `, ${first}` : ""}.`, "", ...paragraphs.flatMap((p) => [p, ""]), event.title].join("\n");
+  return { subject, html, text };
+}
+
+/** One thank-you each, 50 per call. Same rules as the restock emails. */
+export async function sendThanksEmails(
+  event: EventRecord,
+  people: { email: string; name: string }[],
+  message: string,
+  siteUrl: string
+): Promise<RestockSend> {
+  const env = resendEnv();
+  if (!env) {
+    console.log(`[commerce] thank-you email not sent (no RESEND_API_KEY). Would thank ${people.length}.`);
+    return { sent: [], mode: "logged", stopped: null };
+  }
+  const sent: string[] = [];
+  const day = new Date().toISOString().slice(0, 10);
+  for (let i = 0; i < people.length; i += 50) {
+    const chunk = people.slice(i, i + 50);
+    const res = await fetch("https://api.resend.com/emails/batch", {
+      method: "POST",
+      cache: "no-store",
+      headers: {
+        authorization: `Bearer ${env.apiKey}`,
+        "content-type": "application/json",
+        // Pressing the button twice on the same day does not send twice.
+        "idempotency-key": `thanks-${event.id}-${day}-${chunk[0].email}-${chunk.length}`,
+      },
+      body: JSON.stringify(
+        chunk.map((p) => {
+          const m = buildThanksEmail(event, p.name.trim().split(/\s+/)[0] ?? "", message, siteUrl);
+          return { from: env.from, to: [p.email], reply_to: "contact@ipheclan.com", subject: m.subject, html: m.html, text: m.text };
+        })
+      ),
+    });
+    if (!res.ok) {
+      const body = await res.text();
+      console.error(`[commerce] thank-you email: Resend answered ${res.status}: ${body}`);
+      return {
+        sent,
+        mode: "sent",
+        stopped:
+          res.status === 429
+            ? "Today's email limit is used up. Send the rest tomorrow."
+            : `The email service refused (${res.status}). Nobody else was emailed.`,
+      };
     }
     sent.push(...chunk.map((p) => p.email));
   }

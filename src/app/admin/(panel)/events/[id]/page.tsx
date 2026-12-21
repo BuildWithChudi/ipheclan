@@ -3,6 +3,8 @@ import { requireAdmin } from "@/lib/commerce/auth";
 import { notFound } from "next/navigation";
 import EventForm from "@/components/admin/EventForm";
 import Switch from "@/components/admin/Switch";
+import ThanksPanel from "@/components/admin/ThanksPanel";
+import { resendEnv } from "@/lib/commerce/env";
 import { btnGhost, card, h1, label } from "@/components/admin/ui";
 import { formatMoney, isoToZonedInput } from "@/lib/commerce/format";
 import { getRepo } from "@/lib/commerce/repo";
@@ -21,6 +23,14 @@ export default async function EventEditPage({ params, searchParams }: Props) {
   const tickets = event ? await repo.listProducts({ eventId: event.id, kind: "ticket" }) : [];
   const blockers = event ? publishBlockers(event, tickets) : [];
   const on = event?.status === "published";
+  // People scanned in, one per email address: who a thank-you would reach.
+  const checkedIn = event
+    ? new Set(
+        (await repo.listGuests({ eventId: event.id }).catch(() => []))
+          .filter((g) => g.checkedInAt && g.status !== "void" && g.email)
+          .map((g) => g.email.trim().toLowerCase())
+      ).size
+    : 0;
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-10">
@@ -117,6 +127,15 @@ export default async function EventEditPage({ params, searchParams }: Props) {
           }}
         />
       </section>
+
+      {event ? (
+        <ThanksPanel
+          eventId={event.id}
+          count={checkedIn}
+          started={!!event.startsAt && new Date(event.startsAt).getTime() <= Date.now()}
+          emailOn={!!resendEnv()}
+        />
+      ) : null}
     </div>
   );
 }

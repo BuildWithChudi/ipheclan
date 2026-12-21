@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { getDeps, requestOrigin } from "@/lib/commerce/app";
 import { createLogin, devSignIn, requireAdmin, signIn, signOut } from "@/lib/commerce/auth";
 import { adminEmails, resendEnv, siteUrl, supabaseEnv } from "@/lib/commerce/env";
-import { sendOrderEmail, sendRestockEmails } from "@/lib/commerce/email";
+import { sendOrderEmail, sendRestockEmails, sendThanksEmails } from "@/lib/commerce/email";
 import { formatMoney, slugify, zonedInputToIso } from "@/lib/commerce/format";
 import { getRepo } from "@/lib/commerce/repo";
 import { checkIn, publishBlockers, refundOrder, unitsLeft } from "@/lib/commerce/service";
@@ -448,8 +448,57 @@ export async function sendSampleEmailAction(_prev: AdminFormState, _form: FormDa
   } as unknown as OrderDetail;
   try {
     await sendOrderEmail(order, event, requestOrigin(), { sample: true });
+    // A second copy with the Gmail dark-mode counter-measures, to compare.
+    await sendOrderEmail(order, event, requestOrigin(), { sample: true, gmailTrial: true });
   } catch (err) {
     return { message: `The email service refused it: ${err instanceof Error ? err.message.slice(0, 160) : "unknown reason"}` };
   }
-  return { ok: true, message: `Sent to ${admin.email}. Check spam too if it is not in the inbox.` };
+  return { ok: true, message: `Sent two to ${admin.email}: the real one, and "Sample B", a trial fix for the Gmail app in dark mode. Check spam too.` };
+}
+
+// ---- thank-you email --------------------------------------------------------
+
+/** Everyone scanned in at this event, one entry per email address. */
+async function checkedInPeople(eventId: string) {
+  const repo = await getRepo();
+  const seen = new Set<string>();
+  return (await repo.listGuests({ eventId }))
+    .filter((g) => g.checkedInAt && g.status !== "void" && g.email)
+    .filter((g) => {
+      const key = g.email.trim().toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .map((g) => ({ email: g.email.trim(), name: g.holderName }));
+}
+
+/**
+ * After the event: one thank-you to each person who was scanned in. The
+ * message is whatever the owner typed. Refuses before the event starts and
+ * when nobody has been scanned in.
+ */
+export async function sendThanksAction(_prev: AdminFormState, form: FormData): Promise<AdminFormState> {
+  requireAdmin();
+  const eventId = String(form.get("eventId") ?? "");
+  const message = text(form, "message", 1200);
+  const repo = await getRepo();
+  const event = await repo.getEvent(eventId).catch(() => null);
+  if (!event) return { message: "That event no longer exists." };
+  if (!event.startsAt || new Date(event.startsAt).getTime() > Date.now()) {
+    return { message: "This is for after the event. It unlocks once the start time has passed." };
+  }
+  if (message.length < 10) return { message: "Write the message first. A sentence or two is enough.", fields: { message } };
+  if (/https?:\/\/|www\./i.test(message)) {
+    return { message: "Leave links out of this one. Mail apps treat a thank-you with links as an advert.", fields: { message } };
+  }
+  if (!resendEnv()) return { message: "Email is not connected yet.", fields: { message } };
+  const people = await checkedInPeople(eventId);
+  if (people.length === 0) return { message: "Nobody was scanned in at the door, so there is nobody to thank yet.", fields: { message } };
+
+  const result = await sendThanksEmails(event, people, message, requestOrigin());
+  if (result.stopped) {
+    return { message: `Emailed ${result.sent.length} of ${people.length}. ${result.stopped}`, fields: { message } };
+  }
+  return { ok: true, message: `Sent to ${result.sent.length} ${result.sent.length === 1 ? "person" : "people"}. Pressing again today will not send it twice.` };
 }

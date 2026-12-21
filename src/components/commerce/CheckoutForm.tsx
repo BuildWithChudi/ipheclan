@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useFormState } from "react-dom";
 import { startCheckoutAction, type FormState } from "@/app/actions/commerce";
 import { formatMoney } from "@/lib/commerce/format";
+import { buyerFeeMinor } from "@/lib/commerce/display";
 import { Lock, ReceiptText, Timer } from "lucide-react";
 import { Approx, useConverted } from "./Currency";
 import Select from "@/components/ui/Select";
@@ -33,6 +34,8 @@ type Props = {
   payBy: string;
   /** Set when the payment page shows a different name from the site's. */
   merchantName?: string | null;
+  /** True when the payment company adds its fee on top at the pay page. */
+  feeOnTop?: boolean;
   currency: string;
   main: CheckoutLine;
   initialQty: number;
@@ -99,6 +102,7 @@ export default function CheckoutForm(props: Props) {
 
   const fee = mode === "shop" ? delivery.find((d) => d.country === country)?.feeMinor ?? 0 : 0;
   const total = subtotal + fee;
+  const payFee = props.feeOnTop ? buyerFeeMinor(total, currency) : null;
 
   const trust = (
     <ul className="flex max-w-md flex-col gap-2.5 font-sans text-sm leading-relaxed text-fg/65">
@@ -287,6 +291,13 @@ export default function CheckoutForm(props: Props) {
             {converted ? (
               <p className="text-right font-sans text-sm text-fg/65">
                 <Approx amountMinor={total} currency={currency} /> at today&apos;s rate, rounded up. You pay in naira.
+              </p>
+            ) : null}
+            {payFee ? (
+              <p className="text-right font-sans text-sm leading-relaxed text-fg/65">
+                Paystack adds its processing fee on the pay page: about{" "}
+                <span className="whitespace-nowrap text-fg">{formatMoney(Math.ceil(payFee / 100) * 100, currency)}</span> with a
+                Nigerian card or transfer.
               </p>
             ) : null}
           </dl>
