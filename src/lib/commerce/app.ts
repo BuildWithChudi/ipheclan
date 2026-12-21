@@ -38,7 +38,12 @@ export async function getDeps(): Promise<Deps> {
     siteUrl: origin,
     onPaid: async (order) => {
       const event = order.eventId ? await repo.getEvent(order.eventId) : null;
-      await sendOrderEmail(order, event, origin);
+      await sendOrderEmail(order, event, origin, {
+        feeNote:
+          paymentProviderName() === "paystack"
+            ? "Paid through Paystack. If your bank shows a little more, that is Paystack\u2019s processing fee."
+            : null,
+      });
     },
   };
 }

@@ -19,7 +19,7 @@ export default function ConsentBox({ id = "marketingConsent" }: { id?: string })
           href="/privacy"
           target="_blank"
           data-cursor="hover"
-          className="text-fg underline underline-offset-4"
+          className="text-fg underline underline-offset-4 transition-colors hover:text-accent"
         >
           privacy notice
         </Link>

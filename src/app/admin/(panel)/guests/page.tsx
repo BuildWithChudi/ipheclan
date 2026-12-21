@@ -59,7 +59,7 @@ export default async function GuestsPage({ searchParams }: Props) {
         <ul className="border-t border-line">
           {guests.map((g) => (
             <li key={g.ticketCode} className="border-b border-line">
-              <Link href={`/admin/orders/${g.orderId}`} className="flex items-start justify-between gap-4 py-4">
+              <Link href={`/admin/orders/${g.orderId}`} className="flex items-start justify-between gap-4 py-4 -mx-3 px-3 transition-colors hover:bg-fg/[0.05] active:bg-fg/[0.09]">
                 <div className="min-w-0">
                   <p className="truncate font-sans text-base text-fg">{g.holderName}</p>
                   <p className="mt-1 truncate font-sans text-sm text-muted">

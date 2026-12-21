@@ -55,6 +55,15 @@ const nextConfig = {
         headers: [permissions("(self)")],
       },
       {
+        // The ticket email loads the display font from here. Mail apps fetch
+        // it from another origin, so it has to be allowed for everyone.
+        source: "/fonts/:path*",
+        headers: [
+          { key: "Access-Control-Allow-Origin", value: "*" },
+          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+        ],
+      },
+      {
         // Tickets, orders and admin pages are personal. Keep them out of
         // shared caches and search results.
         source: "/:area(admin|t|o|checkout|mock-pay)/:path*",

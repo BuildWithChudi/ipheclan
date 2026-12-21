@@ -232,7 +232,7 @@ export default async function OrderPage({
 
         <p className="mt-16 font-sans text-sm text-muted">
           Something wrong? Email{" "}
-          <a href="mailto:contact@ipheclan.com" data-cursor="hover" className="text-fg underline underline-offset-4">
+          <a href="mailto:contact@ipheclan.com" data-cursor="hover" className="text-fg underline underline-offset-4 transition-colors hover:text-accent">
             contact@ipheclan.com
           </a>{" "}
           and quote {order.number}.

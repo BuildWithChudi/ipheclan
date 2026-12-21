@@ -14,11 +14,8 @@ export function mapsUrl(event: EventRecord) {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(eventPlace(event))}`;
 }
 
-/**
- * The event as a calendar file, inlined as a data URL so "Add to calendar"
- * needs no extra route. Four hours long unless told otherwise.
- */
-export function calendarHref(event: EventRecord, url: string, hours = 4) {
+/** The event as calendar-file text. Four hours long unless told otherwise. */
+export function calendarIcs(event: EventRecord, url: string, hours = 4) {
   if (!event.startsAt) return null;
   const start = new Date(event.startsAt);
   const end = new Date(start.getTime() + hours * 3_600_000);
@@ -43,5 +40,15 @@ export function calendarHref(event: EventRecord, url: string, hours = 4) {
     "END:VEVENT",
     "END:VCALENDAR",
   ].join("\r\n");
-  return `data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}`;
+  return ics;
+}
+
+/**
+ * The calendar file inlined as a data URL, so "Add to calendar" on the ticket
+ * page needs no round trip. Emails link to /t/<code>/calendar instead: mail
+ * apps do not open data URLs.
+ */
+export function calendarHref(event: EventRecord, url: string, hours = 4) {
+  const ics = calendarIcs(event, url, hours);
+  return ics ? `data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}` : null;
 }

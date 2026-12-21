@@ -1,3 +1,4 @@
+import { SHOW_SPOTS } from "@/lib/commerce/display";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
@@ -118,10 +119,15 @@ export default async function EventsPage() {
                           <div className="col-span-2 lg:col-span-1">
                             <div className="flex items-baseline justify-between gap-4 font-mono text-xs uppercase tracking-widest">
                               <span className="text-fg">
-                                {left > 0 ? `${left} of ${capacity} spots left` : "Sold out · Waitlist open"}
+                                {left <= 0
+                                  ? "Sold out · Waitlist open"
+                                  : SHOW_SPOTS
+                                    ? `${left} of ${capacity} spots left`
+                                    : "On sale now"}
                               </span>
                               {ticket ? <span className="text-fg">{formatMoney(ticket.priceMinor, ticket.currency)}</span> : null}
                             </div>
+                            {SHOW_SPOTS ? (
                             <div
                               className="mt-3 h-1 w-full bg-fg/15"
                               role="img"
@@ -129,6 +135,9 @@ export default async function EventsPage() {
                             >
                               <div className="h-full bg-accent transition-[width] duration-1000" style={{ width: `${100 - pct}%` }} />
                             </div>
+                            ) : (
+                              <div className="mt-3 h-px w-full bg-fg/15" />
+                            )}
                             <span className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent px-6 font-mono text-xs uppercase tracking-widest text-ink transition-colors group-hover:bg-accent/90 sm:w-auto">
                               {left > 0 ? "Get ticket" : "Join the waitlist"}
                               <ArrowUpRight

@@ -38,7 +38,7 @@ export default async function EventEditPage({ params, searchParams }: Props) {
               <p className="font-sans text-base text-fg">{on ? "Live on the site" : "Draft: not public"}</p>
               <p className="mt-1 font-sans text-sm text-muted">
                 {on ? (
-                  <Link href={`/events/${event.slug}`} className="underline underline-offset-4">
+                  <Link href={`/events/${event.slug}`} className="underline underline-offset-4 decoration-fg/40 transition-colors hover:decoration-fg">
                     ipheclan.com/events/{event.slug}
                   </Link>
                 ) : blockers.length === 0 ? (
@@ -83,7 +83,7 @@ export default async function EventEditPage({ params, searchParams }: Props) {
           <ul className="mt-3 border-t border-line">
             {tickets.map((t) => (
               <li key={t.id} className="border-b border-line">
-                <Link href={`/admin/products/${t.id}`} className="flex items-center justify-between gap-4 py-4">
+                <Link href={`/admin/products/${t.id}`} className="flex items-center justify-between gap-4 py-4 -mx-3 px-3 transition-colors hover:bg-fg/[0.05] active:bg-fg/[0.09]">
                   <span className="font-sans text-base text-fg">{t.name}</span>
                   <span className="font-mono text-xs uppercase tracking-widest text-muted">
                     {t.priceMinor > 0 ? formatMoney(t.priceMinor, t.currency) : "No price"} · {t.stock} left · {t.status}

@@ -19,7 +19,7 @@ export default function MoreAdminPage() {
       <ul className="border-t border-line">
         {LINKS.map((l) => (
           <li key={l.href} className="border-b border-line">
-            <Link href={l.href} className="flex min-h-16 items-center justify-between gap-4 py-4">
+            <Link href={l.href} className="flex min-h-16 items-center justify-between gap-4 py-4 -mx-3 px-3 transition-colors hover:bg-fg/[0.05] active:bg-fg/[0.09]">
               <span>
                 <span className="block font-sans text-lg text-fg">{l.name}</span>
                 <span className="mt-0.5 block font-sans text-sm text-muted">{l.note}</span>

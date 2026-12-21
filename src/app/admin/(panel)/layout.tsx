@@ -70,7 +70,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           click away and labelled, and the page itself gets the full width. */}
       <aside className="sticky top-0 hidden h-screen flex-col justify-between border-r border-line px-4 py-6 md:flex">
         <div>
-          <Link href={home} className="flex items-baseline gap-3 px-3">
+          <Link href={home} className="flex items-baseline gap-3 px-3 transition-opacity hover:opacity-70">
             <span className="font-display text-3xl uppercase leading-none tracking-tight">Iphe</span>
             <span className="font-mono text-xs uppercase tracking-widest text-muted">Admin</span>
           </Link>
@@ -94,7 +94,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         {/* Phones: a slim top bar, with the tabs in thumb reach at the bottom. */}
         <header className="sticky top-0 z-30 border-b border-line bg-bg/95 backdrop-blur md:hidden">
           <div className="flex items-center justify-between gap-4 px-5 py-3">
-            <Link href={home} className="flex items-baseline gap-3">
+            <Link href={home} className="flex items-baseline gap-3 transition-opacity hover:opacity-70">
               <span className="font-display text-2xl uppercase leading-none tracking-tight">Iphe</span>
               <span className="font-mono text-xs uppercase tracking-widest text-muted">Admin</span>
             </Link>

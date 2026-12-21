@@ -213,3 +213,48 @@ Out-of-stock shop items and sold-out tickets collect emails (`joinWaitlistAction
 - `app/admin/(panel)/error.tsx` keeps the admin menu on screen when one page fails.
 - `PAYMENT_MERCHANT_NAME`: set when the Paystack account is not in Iphe Clan's name. Checkout then says whose name the buyer will see.
 - Tee artwork lives in `public/merch/tee-*.webp` (from the designer's files, set on a light stage). Product `photos` may be site paths under `/merch/` as well as bucket URLs.
+
+## Ticket counts are private
+
+Client decision, 20 Dec 2026: the public never sees how many tickets exist or
+how many are left. `SHOW_SPOTS` in `src/lib/commerce/display.ts` is the one
+switch. While it is `false`:
+
+- Event pages say "On sale now · Limited spots" or "Sold out". No number, no
+  grid, no progress bar.
+- `/api/availability` and the props sent to `TicketPanel` carry only "can I
+  buy" (`publicLeft()` caps stock at the per-order limit). The real count must
+  not reach the browser, so do not pass `stock` or `capacity` to a client
+  component on a public page.
+- `/live` (the stream overlay with the number) returns 404.
+- Event summaries and descriptions are typed in the admin. Do not write a
+  capacity into them.
+
+The admin always shows the real numbers.
+
+## Emails
+
+`src/lib/commerce/email.ts`. Both emails share `shell()`.
+
+- Tables and inline styles only. Anything in `<style>` is a bonus.
+- The ticket QR is attached to the email (`cid:`), not loaded from the site,
+  so it shows with pictures blocked and offline. Restock emails go through
+  Resend's batch endpoint, which takes no attachments: keep them picture-free.
+- The display font is loaded from `/fonts/anton.woff2` (CORS header in
+  `next.config`). Apple Mail uses it; Gmail and Outlook fall back.
+- "Add to calendar" in an email links to `/t/<code>/calendar`. Mail apps do
+  not open `data:` links.
+- `tests/commerce/order-email.test.ts` holds the rules. Keep HTML under 60 KB.
+
+## Shop tab
+
+There is no nav link to the shop. `components/commerce/ShopTab.tsx` is a tab
+on the left edge, mounted in `SiteChrome` on every public page except the
+shop, checkout, order and ticket pages. It reads `/api/shop-peek` and renders
+nothing unless the shop switch is on and there is at least one product.
+
+## Admin pointer feedback
+
+Every link or button in the admin changes on hover. Row links use
+`-mx-3 px-3 hover:bg-fg/[0.05]`; card links lift and brighten their border.
+When adding one, give it a hover state in the same commit.

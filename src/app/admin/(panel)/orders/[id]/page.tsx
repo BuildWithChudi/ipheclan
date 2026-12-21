@@ -80,12 +80,12 @@ export default async function OrderPage({ params, searchParams }: Props) {
         <p className="mt-3 font-sans text-xl text-fg">{c.name}</p>
         <ul className="mt-3 flex flex-col gap-1.5 font-sans text-base text-muted">
           <li>
-            <a href={`mailto:${c.email}`} className="text-fg underline underline-offset-4">
+            <a href={`mailto:${c.email}`} className="text-fg underline underline-offset-4 decoration-fg/40 transition-colors hover:decoration-fg">
               {c.email}
             </a>
           </li>
           <li>
-            <a href={`tel:${c.phone}`} className="text-fg underline underline-offset-4">
+            <a href={`tel:${c.phone}`} className="text-fg underline underline-offset-4 decoration-fg/40 transition-colors hover:decoration-fg">
               {c.phone}
             </a>
           </li>
@@ -134,7 +134,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
           <ul className="mt-3 border-t border-line">
             {order.tickets.map((t) => (
               <li key={t.code} className="flex items-center justify-between gap-4 border-b border-line py-4">
-                <Link href={`/t/${t.code}`} className="font-mono text-sm tracking-widest text-fg underline underline-offset-4">
+                <Link href={`/t/${t.code}`} className="font-mono text-sm tracking-widest text-fg underline underline-offset-4 decoration-fg/40 transition-colors hover:decoration-fg">
                   {formatTicketCode(t.code)}
                 </Link>
                 <span className="font-mono text-xs uppercase tracking-widest text-muted">

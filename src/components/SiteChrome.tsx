@@ -13,6 +13,7 @@ import Grain from "@/components/Grain";
 import { isBarePath, isSlimPath } from "@/lib/chrome";
 
 const Cursor = dynamic(() => import("@/components/Cursor"), { ssr: false });
+const ShopTab = dynamic(() => import("@/components/commerce/ShopTab"), { ssr: false });
 
 export default function SiteChrome({ children }: { children: ReactNode }) {
   const pathname = usePathname() ?? "/";
@@ -48,6 +49,8 @@ export default function SiteChrome({ children }: { children: ReactNode }) {
             <Footer />
           )}
         </SmoothScroll>
+        {/* Not while paying, not on a ticket, and not in the shop itself. */}
+        {isSlimPath(pathname) || pathname.startsWith("/shop") ? null : <ShopTab />}
       </MotionProvider>
       <Grain />
     </>

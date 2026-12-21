@@ -71,6 +71,12 @@
     .native-cursor label,
     .native-cursor select,
     .native-cursor summary,
+    .native-cursor input[type="radio"],
+    .native-cursor input[type="checkbox"],
+    .native-cursor input[type="file"],
+    .native-cursor [role="option"],
+    .native-cursor [role="switch"],
+    .native-cursor [role="tab"],
     .native-cursor [role="button"] {
       cursor: pointer;
     }

@@ -69,7 +69,7 @@ export default async function ShopAdminPage() {
               const tellNow = !!q?.toTell && left > 0 && p.status === "active";
               return (
                 <li key={p.id} className="border-b border-line">
-                  <Link href={`/admin/products/${p.id}`} className="flex items-center justify-between gap-4 py-4">
+                  <Link href={`/admin/products/${p.id}`} className="flex items-center justify-between gap-4 py-4 -mx-3 px-3 transition-colors hover:bg-fg/[0.05] active:bg-fg/[0.09]">
                     <span className="flex min-w-0 items-center gap-4">
                       {p.photos[0] ? (
                         // eslint-disable-next-line @next/next/no-img-element

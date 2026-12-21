@@ -237,7 +237,7 @@ export default function ProductForm({
                     type="button"
                     aria-label={`Remove photo ${i + 1}`}
                     onClick={() => setPhotos((p) => p.filter((x) => x !== src))}
-                    className="absolute right-1 top-1 flex h-8 w-8 items-center justify-center rounded-full bg-bg/80 text-fg"
+                    className="absolute right-1 top-1 flex h-8 w-8 items-center justify-center rounded-full bg-bg/80 text-fg transition-colors hover:bg-danger hover:text-white"
                   >
                     <X size={14} />
                   </button>

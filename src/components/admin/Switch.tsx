@@ -14,7 +14,7 @@ function Knob({ on, label }: { on: boolean; label: string }) {
       disabled={pending}
       className={clsx(
         "relative h-9 w-16 shrink-0 rounded-full border transition-colors disabled:opacity-60",
-        on ? "border-accent bg-accent" : "border-fg/40 bg-transparent"
+        on ? "border-accent bg-accent hover:bg-accent/85" : "border-fg/40 bg-transparent hover:border-fg hover:bg-fg/[0.06]"
       )}
     >
       <span

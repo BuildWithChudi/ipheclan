@@ -1,3 +1,4 @@
+import { SHOW_SPOTS, publicLeft } from "@/lib/commerce/display";
 import { NextResponse } from "next/server";
 import { getRepo } from "@/lib/commerce/repo";
 import { eventAvailability } from "@/lib/commerce/service";
@@ -28,8 +29,9 @@ export async function GET(request: Request) {
   return NextResponse.json(
     {
       event: event.slug,
-      spotsLeft: live.spotsLeft,
-      tickets: live.tickets.map((t) => ({ id: t.id, left: t.stock })),
+      // With counts hidden the browser learns "can I buy", never "how many".
+      ...(SHOW_SPOTS ? { spotsLeft: live.spotsLeft } : { soldOut: live.spotsLeft <= 0 }),
+      tickets: live.tickets.map((t) => ({ id: t.id, left: publicLeft(t.stock, t.maxPerOrder) })),
     },
     { headers: { "Cache-Control": "no-store" } }
   );

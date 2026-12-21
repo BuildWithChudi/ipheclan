@@ -21,7 +21,7 @@ export async function seedMemory(repo: CommerceRepo, opts: { demo: boolean }) {
   const draft = await repo.saveEvent({
     slug: "lagos-meet-and-greet",
     title: "Meet & Greet · Lagos",
-    summary: "One afternoon. Fifty people. Iphe in the room, not on a screen.",
+    summary: "One afternoon. One small room. Iphe in the room, not on a screen.",
     description:
       "Everyone who comes leaves with a wristband, stickers, a keyholder and a signed photocard.\n\nT-shirts are on sale on the day.",
     // Confirmed by the client on 7 December 2026.

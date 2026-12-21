@@ -1,3 +1,4 @@
+import { SHOW_SPOTS, publicLeft } from "@/lib/commerce/display";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import MagneticCTA from "@/components/MagneticCTA";
@@ -165,7 +166,11 @@ export default async function EventPage({ params }: Props) {
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent/70" />
                 <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-accent" />
               </span>
-              {spotsLeft > 0 ? `${spotsLeft} of ${capacity} spots left` : "Sold out · Waitlist open"}
+              {spotsLeft <= 0
+                ? "Sold out · Waitlist open"
+                : SHOW_SPOTS
+                  ? `${spotsLeft} of ${capacity} spots left`
+                  : "On sale now · Limited spots"}
             </span>
           </>
         ) : null}
@@ -253,14 +258,15 @@ export default async function EventPage({ params }: Props) {
           eventSlug={event.slug}
           checkoutOpen={open}
           label="Tickets"
-          capacity={capacity}
+          capacity={SHOW_SPOTS ? capacity : 0}
+          showCount={SHOW_SPOTS}
           eventLine={eventLine}
           initial={tickets.map((t) => ({
             id: t.id,
             name: t.name,
             priceMinor: t.priceMinor,
             currency: t.currency,
-            left: t.stock,
+            left: publicLeft(t.stock, t.maxPerOrder),
             maxPerOrder: t.maxPerOrder,
           }))}
         />
@@ -305,7 +311,7 @@ export default async function EventPage({ params }: Props) {
               </h2>
               <p className="mt-6 max-w-xs font-sans text-base text-fg/65">
                 Still unsure? Email{" "}
-                <a href="mailto:contact@ipheclan.com" data-cursor="hover" className="text-fg underline underline-offset-4">
+                <a href="mailto:contact@ipheclan.com" data-cursor="hover" className="text-fg underline underline-offset-4 transition-colors hover:text-accent">
                   contact@ipheclan.com
                 </a>{" "}
                 before you buy.
@@ -321,7 +327,7 @@ export default async function EventPage({ params }: Props) {
       {onSale && !isPreview ? (
         <StickyBuy
           price={canBuy ? price : "Sold out"}
-          note={canBuy ? `${spotsLeft} of ${capacity} spots left` : "Waitlist open"}
+          note={canBuy ? (SHOW_SPOTS ? `${spotsLeft} of ${capacity} spots left` : "Limited spots") : "Waitlist open"}
           cta={canBuy ? "Get ticket" : "Waitlist"}
         />
       ) : null}

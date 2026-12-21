@@ -17,7 +17,7 @@ const EMAIL = "contact@ipheclan.com";
 const UPDATED = "December 2026";
 
 const mail = (
-  <a href={`mailto:${EMAIL}`} data-cursor="hover" className="text-fg underline underline-offset-4">
+  <a href={`mailto:${EMAIL}`} data-cursor="hover" className="text-fg underline underline-offset-4 transition-colors hover:text-accent">
     {EMAIL}
   </a>
 );

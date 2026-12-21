@@ -78,7 +78,7 @@ export default async function EventsAdminPage() {
                         const left = unitsLeft(p);
                         return (
                           <li key={p.id} className="border-b border-line last:border-b-0">
-                            <Link href={`/admin/products/${p.id}`} className="flex items-center justify-between gap-4 py-3.5">
+                            <Link href={`/admin/products/${p.id}`} className="flex items-center justify-between gap-4 py-3.5 -mx-3 px-3 transition-colors hover:bg-fg/[0.05] active:bg-fg/[0.09]">
                               <span className="min-w-0">
                                 <span className="block truncate font-sans text-base text-fg">{p.name}</span>
                                 <span className="mt-0.5 block font-sans text-sm text-muted">

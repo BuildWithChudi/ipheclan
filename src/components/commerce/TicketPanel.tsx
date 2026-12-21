@@ -34,14 +34,17 @@ export default function TicketPanel({
   checkoutOpen,
   label,
   capacity,
+  showCount,
   eventLine,
 }: {
   eventSlug: string;
   initial: PanelTicket[];
   checkoutOpen: boolean;
   label: string;
-  /** Spots in the room in total, for the grid. */
+  /** Spots in the room in total, for the grid. 0 when counts are hidden. */
   capacity: number;
+  /** False: say "on sale" or "sold out" and never a number. */
+  showCount: boolean;
   /** "Sun 27 Dec · Lagos", printed on the ticket stub. */
   eventLine: string;
 }) {
@@ -105,10 +108,12 @@ export default function TicketPanel({
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent/70" />
                 <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-accent" />
               </span>
-              Live count
+              {showCount ? "Live count" : soldOut ? "Sold out" : "On sale now"}
             </span>
           </div>
 
+          {showCount ? (
+            <>
           <p className="mt-6 flex items-end gap-4 sm:gap-6" aria-live="polite" aria-atomic>
             <span className="sr-only">
               {spotsLeft} of {total} spots left
@@ -142,6 +147,34 @@ export default function TicketPanel({
               ) : null}
             </p>
           </div>
+            </>
+          ) : (
+            <div aria-live="polite" aria-atomic>
+              <p
+                className="mt-6 font-display uppercase leading-[0.82] tracking-tight text-fg"
+                style={{ fontSize: "clamp(4.5rem, 17vw, 12rem)" }}
+              >
+                {soldOut ? (
+                  <>
+                    All
+                    <br />
+                    gone.
+                  </>
+                ) : (
+                  <>
+                    Limited
+                    <br />
+                    spots.
+                  </>
+                )}
+              </p>
+              <p className="mt-8 max-w-md font-sans text-base leading-relaxed text-muted sm:text-lg">
+                {soldOut
+                  ? "Every spot for this one is taken. Join the waitlist and you hear first if one opens."
+                  : "One small room, one ticket each. When they are gone, that is it for this one."}
+              </p>
+            </div>
+          )}
         </motion.div>
 
         <motion.div

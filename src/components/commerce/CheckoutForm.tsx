@@ -122,7 +122,7 @@ export default function CheckoutForm(props: Props) {
                 <ReceiptText size={15} strokeWidth={1.5} className="mt-0.5 shrink-0 text-fg" aria-hidden />
                 <span>
                   {mode === "event" ? "Tickets are not refunded, except where the law requires it. " : ""}Something wrong? Email{" "}
-                  <a href="mailto:contact@ipheclan.com" data-cursor="hover" className="text-fg underline underline-offset-4">
+                  <a href="mailto:contact@ipheclan.com" data-cursor="hover" className="text-fg underline underline-offset-4 transition-colors hover:text-accent">
                     contact@ipheclan.com
                   </a>
                   .

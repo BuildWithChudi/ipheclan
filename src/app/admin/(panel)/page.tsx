@@ -130,7 +130,7 @@ export default async function AdminHome() {
           <ul className="mt-3 flex flex-col gap-2">
             {flagged.map((o) => (
               <li key={o.id}>
-                <Link href={`/admin/orders/${o.id}`} className="block border border-danger/60 p-4">
+                <Link href={`/admin/orders/${o.id}`} className="block border border-danger/60 p-4 transition-[border-color,transform] duration-200 hover:-translate-y-px hover:border-fg/50">
                   <p className="font-sans text-base text-fg">
                     {o.customerName} · {o.number}
                   </p>
@@ -150,7 +150,7 @@ export default async function AdminHome() {
           <ul className="mt-3 flex flex-col gap-2">
             {stats.events.map((e) => (
               <li key={e.eventId}>
-                <Link href={`/admin/events/${e.eventId}`} className={`${card} block p-5`}>
+                <Link href={`/admin/events/${e.eventId}`} className={`${card} block p-5 transition-[border-color,transform] duration-200 hover:-translate-y-px hover:border-fg/50`}>
                   <div className="flex items-start justify-between gap-4">
                     <p className="font-display text-3xl uppercase leading-none tracking-tight">{e.title.replace(/\s+·\s+/g, ", ")}</p>
                     <span className={`${pill} shrink-0 ${e.status === "published" ? pillOn : "border-muted text-muted"}`}>
@@ -170,7 +170,7 @@ export default async function AdminHome() {
       <section>
         <div className="flex items-center justify-between gap-4">
           <h2 className={label}>Latest orders{allOrders.length > 6 ? ` · 6 of ${allOrders.length}` : ""}</h2>
-          <Link href="/admin/orders" className="font-mono text-xs uppercase tracking-widest text-fg underline underline-offset-4">
+          <Link href="/admin/orders" className="font-mono text-xs uppercase tracking-widest text-fg underline underline-offset-4 decoration-fg/40 transition-colors hover:decoration-fg">
             All orders
           </Link>
         </div>
@@ -180,7 +180,7 @@ export default async function AdminHome() {
           <ul className="mt-3 border-t border-line">
             {orders.map((o) => (
               <li key={o.id} className="border-b border-line">
-                <Link href={`/admin/orders/${o.id}`} className="flex items-center justify-between gap-4 py-4">
+                <Link href={`/admin/orders/${o.id}`} className="flex items-center justify-between gap-4 py-4 -mx-3 px-3 transition-colors hover:bg-fg/[0.05] active:bg-fg/[0.09]">
                   <div className="min-w-0">
                     <p className="truncate font-sans text-base text-fg">{o.customerName}</p>
                     <p className="mt-1 truncate font-sans text-sm text-muted">

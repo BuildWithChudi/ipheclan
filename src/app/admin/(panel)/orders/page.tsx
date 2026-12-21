@@ -59,7 +59,7 @@ export default async function OrdersAdminPage({ searchParams }: { searchParams: 
           <ul className="mt-3 border-t border-line">
             {orders.map((o) => (
               <li key={o.id} className="border-b border-line">
-                <Link href={`/admin/orders/${o.id}`} className="flex items-center justify-between gap-4 py-4">
+                <Link href={`/admin/orders/${o.id}`} className="flex items-center justify-between gap-4 py-4 -mx-3 px-3 transition-colors hover:bg-fg/[0.05] active:bg-fg/[0.09]">
                   <div className="min-w-0">
                     <p className="truncate font-sans text-base text-fg">
                       {o.customerName} <span className="text-muted">· {o.number}</span>

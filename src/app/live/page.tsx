@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { SHOW_SPOTS } from "@/lib/commerce/display";
 import LiveCount from "@/components/commerce/LiveCount";
 import { getRepo } from "@/lib/commerce/repo";
 import { eventAvailability } from "@/lib/commerce/service";
@@ -22,6 +24,8 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
  *   /live?color=EAFE07     number colour as hex (default off-white)
  */
 export default async function LivePage({ searchParams }: Props) {
+  // The count is private while SHOW_SPOTS is off, so the overlay is too.
+  if (!SHOW_SPOTS) notFound();
   const repo = await getRepo();
   const slug = one(searchParams.event) || null;
   const event = slug

@@ -24,7 +24,7 @@ export default function Faq({ items }: { items: FaqItem[] }) {
                 data-cursor="hover"
                 className="group flex w-full items-center justify-between gap-6 py-6 text-left sm:py-7"
               >
-                <span className="font-sans text-lg font-medium leading-snug text-fg sm:text-xl">{item.q}</span>
+                <span className="font-sans text-lg font-medium leading-snug text-fg transition-colors duration-200 group-hover:text-accent sm:text-xl">{item.q}</span>
                 <span
                   aria-hidden
                   className={`relative h-4 w-4 shrink-0 transition-transform duration-500 ease-out ${isOpen ? "rotate-45" : ""}`}
