@@ -40,7 +40,7 @@ export async function getDeps(): Promise<Deps> {
       const event = order.eventId ? await repo.getEvent(order.eventId) : null;
       await sendOrderEmail(order, event, origin, {
         feeNote:
-          paymentProviderName() === "paystack"
+          paymentProviderName() === "paystack" && order.totalMinor > 0
             ? "Paid through Paystack. If your bank shows a little more, that is Paystack\u2019s processing fee."
             : null,
       });

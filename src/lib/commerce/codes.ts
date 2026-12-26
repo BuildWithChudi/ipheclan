@@ -16,6 +16,16 @@ export const generateTicketCode = () => randomString(12);
 
 export const generateOrderNumber = () => `IPH-${randomString(6)}`;
 
+/**
+ * Guest tickets (given away by the organiser, nothing paid) get their own
+ * prefix, so anyone reading a list can tell them from sales at a glance and
+ * the code can too, without another database column.
+ */
+const GUEST_PREFIX = "GST-";
+export const generateGuestOrderNumber = () => `${GUEST_PREFIX}${randomString(6)}`;
+export const isGuestOrderNumber = (number: string | null | undefined) =>
+  !!number && number.startsWith(GUEST_PREFIX);
+
 /** ABCD-EFGH-JKMN, for humans. */
 export const formatTicketCode = (code: string) =>
   code.replace(/(.{4})(?=.)/g, "$1-");

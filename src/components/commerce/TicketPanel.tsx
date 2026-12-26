@@ -170,7 +170,9 @@ export default function TicketPanel({
               <p className="mt-8 max-w-md font-sans text-base leading-relaxed text-muted sm:text-lg">
                 {soldOut
                   ? "Every spot for this one is taken. Join the waitlist and you hear first if one opens."
-                  : "One small room, one ticket each. When they are gone, that is it for this one."}
+                  : ticket && ticket.maxPerOrder > 1
+                    ? `One small room. Up to ${ticket.maxPerOrder} tickets each. When they are gone, that is it for this one.`
+                    : "One small room, one ticket each. When they are gone, that is it for this one."}
               </p>
             </div>
           )}

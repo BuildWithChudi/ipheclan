@@ -3,7 +3,7 @@ import Select from "@/components/ui/Select";
 import { requireAdmin } from "@/lib/commerce/auth";
 import Link from "next/link";
 import { btnGhost, h1, input, label, pill, pillOn } from "@/components/admin/ui";
-import { formatTicketCode } from "@/lib/commerce/codes";
+import { formatTicketCode, isGuestOrderNumber } from "@/lib/commerce/codes";
 import { formatDateTime } from "@/lib/commerce/format";
 import { getRepo } from "@/lib/commerce/repo";
 
@@ -67,6 +67,7 @@ export default async function GuestsPage({ searchParams }: Props) {
                   </p>
                   <p className="mt-1 truncate font-mono text-xs tracking-widest text-muted">
                     {formatTicketCode(g.ticketCode)}
+                    {isGuestOrderNumber(g.orderNumber) ? " · Guest ticket" : ""}
                     {g.addOns ? ` · ${g.addOns}` : ""}
                   </p>
                 </div>

@@ -3,7 +3,9 @@ import { requireAdmin } from "@/lib/commerce/auth";
 import { notFound } from "next/navigation";
 import EventForm from "@/components/admin/EventForm";
 import Switch from "@/components/admin/Switch";
+import GiveTickets from "@/components/admin/GiveTickets";
 import ThanksPanel from "@/components/admin/ThanksPanel";
+import { GUEST_MAX } from "@/lib/commerce/service";
 import { resendEnv } from "@/lib/commerce/env";
 import { btnGhost, card, h1, label } from "@/components/admin/ui";
 import { formatMoney, isoToZonedInput } from "@/lib/commerce/format";
@@ -14,7 +16,7 @@ import { setEventStatusAction } from "../../../actions";
 type Props = { params: { id: string }; searchParams: { blocked?: string } };
 
 export default async function EventEditPage({ params, searchParams }: Props) {
-  requireAdmin();
+  const admin = requireAdmin();
   const repo = await getRepo();
   const isNew = params.id === "new";
   const event = isNew ? null : await repo.getEvent(params.id).catch(() => null);
@@ -127,6 +129,10 @@ export default async function EventEditPage({ params, searchParams }: Props) {
           }}
         />
       </section>
+
+      {event && on && admin.role === "owner" ? (
+        <GiveTickets eventId={event.id} left={tickets.reduce((n, t) => n + (t.status === "active" ? t.stock : 0), 0)} max={GUEST_MAX} />
+      ) : null}
 
       {event ? (
         <ThanksPanel

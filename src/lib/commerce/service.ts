@@ -1,5 +1,11 @@
 import { reportError } from "./alerts";
-import { generateOrderNumber, generateTicketCode, normalizeTicketCode } from "./codes";
+import {
+  generateGuestOrderNumber,
+  generateOrderNumber,
+  generateTicketCode,
+  isGuestOrderNumber,
+  normalizeTicketCode,
+} from "./codes";
 import { formatMoney } from "./format";
 import {
   WebhookSignatureError,
@@ -446,6 +452,19 @@ export async function refundOrder(deps: Deps, orderId: string): Promise<RefundRe
   const order = await deps.repo.getOrder(orderId);
   if (!order) return { ok: false, error: "not_found" };
   if (order.status !== "paid" || !order.paymentRef) return { ok: false, error: "not_paid" };
+
+  // Guest tickets were never paid for: cancel them without touching the
+  // payment company. Both conditions must hold, so a real sale can never
+  // take this path and be cancelled without its money going back.
+  if (isGuestOrderNumber(order.number) && order.totalMinor === 0) {
+    const res = await deps.repo.markOrderRefunded({
+      orderId: order.id,
+      refundRef: "guest-cancelled",
+      now: nowIso(deps),
+    });
+    return { ok: true, order: res.order ?? order };
+  }
+
   if (!deps.provider) return { ok: false, error: "no_provider" };
 
   let refundRef: string;
@@ -469,6 +488,105 @@ export async function refundOrder(deps: Deps, orderId: string): Promise<RefundRe
     now: nowIso(deps),
   });
   return { ok: true, order: res.order ?? order };
+}
+
+// ---- guest tickets ----------------------------------------------------------
+
+/** The most guest tickets one press of the button can issue. */
+export const GUEST_MAX = 10;
+
+export type GuestTicketsResult =
+  | { ok: true; order: OrderDetail; emailed: boolean }
+  | {
+      ok: false;
+      error: "bad_quantity" | "no_event" | "event_over" | "no_ticket" | "out_of_stock" | "unavailable" | "failed";
+    };
+
+/**
+ * Tickets the organiser gives away. Nothing is charged and the payment
+ * company is never involved, but everything else is the ordinary path on
+ * purpose: the same atomic stock check (a giveaway cannot oversell the room),
+ * the same ticket codes, the same email, the same scan at the door.
+ *
+ * It is an order for 0 with its own number prefix, marked paid at once. The
+ * payment reference records who issued it.
+ */
+export async function issueGuestTickets(
+  deps: Deps,
+  input: { eventId: string; name: string; email: string; quantity: number; issuedBy: string }
+): Promise<GuestTicketsResult> {
+  const { repo } = deps;
+  const at = deps.now ? deps.now() : new Date();
+  if (!Number.isInteger(input.quantity) || input.quantity < 1 || input.quantity > GUEST_MAX) {
+    return { ok: false, error: "bad_quantity" };
+  }
+  const event = await repo.getEvent(input.eventId);
+  if (!event || event.status !== "published") return { ok: false, error: "no_event" };
+  // Still allowed on the day itself; closed from the day after.
+  if (event.startsAt && at.getTime() > new Date(event.startsAt).getTime() + 12 * 3_600_000) {
+    return { ok: false, error: "event_over" };
+  }
+  const ticket = (await repo.listProducts({ eventId: event.id, kind: "ticket", activeOnly: true }))[0];
+  if (!ticket) return { ok: false, error: "no_ticket" };
+
+  const created = await repo.createOrder({
+    number: generateGuestOrderNumber(),
+    customer: {
+      name: input.name,
+      email: input.email,
+      phone: "",
+      city: "",
+      // A gift is not permission to market to someone.
+      marketingConsent: false,
+    },
+    eventId: event.id,
+    currency: ticket.currency,
+    lines: [
+      {
+        productId: ticket.id,
+        variantId: null,
+        kind: "ticket",
+        name: `${ticket.name} (guest)`,
+        variantName: null,
+        unitPriceMinor: 0,
+        quantity: input.quantity,
+      },
+    ],
+    subtotalMinor: 0,
+    deliveryMinor: 0,
+    totalMinor: 0,
+    shipping: null,
+    reserveMinutes: RESERVE_MINUTES,
+    ipHash: null,
+    now: at.toISOString(),
+  });
+  if (!created.ok) {
+    return { ok: false, error: created.reason === "out_of_stock" ? "out_of_stock" : "unavailable" };
+  }
+
+  const res = await repo.markOrderPaid({
+    orderId: created.order.id,
+    paymentRef: `guest:${input.issuedBy}`,
+    ticketCodes: Array.from({ length: input.quantity }, generateTicketCode),
+    now: at.toISOString(),
+  });
+  if (res.result !== "paid" || !res.order) {
+    // Should not happen: the stock was just taken. Give it back and say so.
+    await repo.releaseOrder(created.order.id).catch(() => {});
+    reportError("guest tickets could not be issued", new Error(res.result), created.order.number);
+    return { ok: false, error: "failed" };
+  }
+
+  let emailed = false;
+  if (deps.onPaid) {
+    try {
+      await deps.onPaid(res.order);
+      emailed = true;
+    } catch (err) {
+      reportError("guest ticket email failed", err, res.order.number);
+    }
+  }
+  return { ok: true, order: res.order, emailed };
 }
 
 // ---- door -------------------------------------------------------------------

@@ -1,3 +1,4 @@
+import { isGuestOrderNumber } from "@/lib/commerce/codes";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import QRCode from "qrcode";
@@ -196,7 +197,9 @@ export default async function OrderPage({
                 {i.variantName ? ` (${i.variantName})` : ""}
                 {i.kind === "merch" && order.eventId ? <span className="text-muted"> · collect at the event</span> : null}
               </dt>
-              <dd className="text-fg tabular-nums">{formatMoney(i.unitPriceMinor * i.quantity, order.currency)}</dd>
+              <dd className="text-fg tabular-nums">
+                {order.totalMinor === 0 && isGuestOrderNumber(order.number) ? "" : formatMoney(i.unitPriceMinor * i.quantity, order.currency)}
+              </dd>
             </div>
           ))}
           {order.deliveryMinor > 0 ? (
@@ -210,7 +213,7 @@ export default async function OrderPage({
               {order.status === "paid" ? "Paid" : "Total"}
             </dt>
             <dd className="font-display text-3xl leading-none tracking-tight text-fg tabular-nums">
-              {formatMoney(order.totalMinor, order.currency)}
+              {order.totalMinor === 0 && isGuestOrderNumber(order.number) ? "Guest" : formatMoney(order.totalMinor, order.currency)}
             </dd>
           </div>
         </dl>

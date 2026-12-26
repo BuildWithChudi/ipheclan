@@ -1,3 +1,4 @@
+import { isGuestOrderNumber } from "@/lib/commerce/codes";
 import Link from "next/link";
 import { PageHead } from "@/components/admin/Notices";
 import { label, pill } from "@/components/admin/ui";
@@ -70,7 +71,7 @@ export default async function OrdersAdminPage({ searchParams }: { searchParams: 
                     {o.attention ? <p className="mt-1 font-sans text-sm text-danger">Needs you: {o.attention}</p> : null}
                   </div>
                   <div className="flex shrink-0 flex-col items-end gap-1.5">
-                    <span className="font-sans text-base text-fg tabular-nums">{formatMoney(o.totalMinor, o.currency)}</span>
+                    <span className="font-sans text-base text-fg tabular-nums">{isGuestOrderNumber(o.number) ? "Guest" : formatMoney(o.totalMinor, o.currency)}</span>
                     <span className={`${pill} ${STATUS_STYLE[o.status]}`}>{o.status}</span>
                   </div>
                 </Link>

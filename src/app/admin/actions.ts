@@ -8,7 +8,7 @@ import { adminEmails, resendEnv, siteUrl, supabaseEnv } from "@/lib/commerce/env
 import { sendOrderEmail, sendRestockEmails, sendThanksEmails } from "@/lib/commerce/email";
 import { formatMoney, slugify, zonedInputToIso } from "@/lib/commerce/format";
 import { getRepo } from "@/lib/commerce/repo";
-import { checkIn, publishBlockers, refundOrder, unitsLeft } from "@/lib/commerce/service";
+import { checkIn, publishBlockers, refundOrder, unitsLeft, GUEST_MAX, issueGuestTickets } from "@/lib/commerce/service";
 import { storeProductPhoto } from "@/lib/commerce/storage";
 import { PRODUCT_BUCKET } from "@/lib/commerce/supabase";
 import type { OrderDetail } from "@/lib/commerce/types";
@@ -501,4 +501,47 @@ export async function sendThanksAction(_prev: AdminFormState, form: FormData): P
     return { message: `Emailed ${result.sent.length} of ${people.length}. ${result.stopped}`, fields: { message } };
   }
   return { ok: true, message: `Sent to ${result.sent.length} ${result.sent.length === 1 ? "person" : "people"}. Pressing again today will not send it twice.` };
+}
+
+
+// ---- guest tickets ----------------------------------------------------------
+
+const GUEST_ERRORS: Record<string, string> = {
+  bad_quantity: `Choose between 1 and ${GUEST_MAX} tickets.`,
+  no_event: "This event is still a draft. Put it live first, then give tickets.",
+  event_over: "This event has passed, so no more tickets can be given for it.",
+  no_ticket: "This event has no ticket on sale to give from.",
+  out_of_stock: "Not enough spots left for that many. Raise the number of spots on the ticket first, or give fewer.",
+  unavailable: "That could not be done right now. Nothing was issued. Try again.",
+  failed: "Something went wrong and nothing was issued. Try again.",
+};
+
+/**
+ * Owner only. Gives free tickets for an event to one person: same ticket,
+ * same email, same scan at the door, nothing charged.
+ */
+export async function giveTicketsAction(_prev: AdminFormState, form: FormData): Promise<AdminFormState> {
+  const admin = requireAdmin("owner");
+  const eventId = text(form, "eventId", 64);
+  const name = text(form, "guestName", 80).replace(/\s+/g, " ");
+  const email = text(form, "guestEmail", 160).toLowerCase();
+  const quantity = Number(text(form, "quantity", 3));
+  const fields: Record<string, string> = {};
+  if (name.length < 2) fields.guestName = "Their name, as it should show at the door.";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) fields.guestEmail = "That email does not look right. The ticket is sent there.";
+  if (Object.keys(fields).length) return { fields };
+
+  const deps = await getDeps();
+  const res = await issueGuestTickets(deps, { eventId, name, email, quantity, issuedBy: admin.email });
+  if (!res.ok) return { message: GUEST_ERRORS[res.error] ?? GUEST_ERRORS.failed };
+
+  revalidatePath("/admin", "layout");
+  revalidatePath("/events", "layout");
+  const n = res.order.tickets.length;
+  return {
+    ok: true,
+    message: res.emailed
+      ? `Done. ${n} ${n === 1 ? "ticket" : "tickets"} sent to ${email} (${res.order.number}).`
+      : `${n} ${n === 1 ? "ticket was" : "tickets were"} issued (${res.order.number}) but the email did not send. Open the order and press "Send the confirmation again".`,
+  };
 }

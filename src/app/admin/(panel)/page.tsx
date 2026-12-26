@@ -1,3 +1,4 @@
+import { isGuestOrderNumber } from "@/lib/commerce/codes";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/commerce/auth";
 import { RoomBar, SalesByDay, type DayBar } from "@/components/admin/Charts";
@@ -236,7 +237,7 @@ export default async function AdminHome() {
                     </p>
                   </div>
                   <div className="flex shrink-0 flex-col items-end gap-1.5">
-                    <span className="font-sans text-base text-fg tabular-nums">{formatMoney(o.totalMinor, o.currency)}</span>
+                    <span className="font-sans text-base text-fg tabular-nums">{isGuestOrderNumber(o.number) ? "Guest" : formatMoney(o.totalMinor, o.currency)}</span>
                     <span className={`${pill} ${STATUS_STYLE[o.status]}`}>{o.status}</span>
                   </div>
                 </Link>

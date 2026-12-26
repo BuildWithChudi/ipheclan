@@ -1,6 +1,6 @@
 import QRCode from "qrcode";
 import { mapsUrl } from "./calendar";
-import { formatTicketCode } from "./codes";
+import { formatTicketCode, isGuestOrderNumber } from "./codes";
 import { resendEnv } from "./env";
 import { formatEventDate, formatEventTime, formatMoney } from "./format";
 import type { EventRecord, OrderDetail } from "./types";
@@ -99,6 +99,8 @@ export function buildOrderEmail(
   const where = event ? [event.venue, event.address, event.city].filter(Boolean).join(", ") : "";
   const maps = event ? mapsUrl(event) : null;
   const many = order.tickets.length > 1;
+  // Given by the organiser: no prices anywhere in the email.
+  const guest = isGuestOrderNumber(order.number) && order.totalMinor === 0;
   const fact = (k: string, v: string) =>
     `<tr><td width="64" valign="top" style="padding:7px 0;${label}">${k}</td><td valign="top" style="padding:5px 0;font-family:${SANS};font-size:15px;line-height:22px;color:${C.fg}">${v}</td></tr>`;
 
@@ -178,14 +180,19 @@ export function buildOrderEmail(
   </td></tr>
   ${tickets}
   ${door}
-  <tr><td style="padding:34px 0 8px;${label}">Receipt &middot; ${esc(order.number)}</td></tr>
+  ${
+    guest
+      ? `<tr><td style="padding:34px 0 8px;${label}">Guest ticket &middot; ${esc(order.number)}</td></tr>
+  <tr><td style="font-family:${SANS};font-size:15px;line-height:23px;color:${C.muted}">${many ? "These are guest tickets" : "This is a guest ticket"} from Iphe Clan. There is nothing to pay.</td></tr>`
+      : `<tr><td style="padding:34px 0 8px;${label}">Receipt &middot; ${esc(order.number)}</td></tr>
   <tr><td>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
       ${lines}
       ${order.deliveryMinor ? money("Delivery", formatMoney(order.deliveryMinor, order.currency)) : ""}
       ${money("Total", formatMoney(order.totalMinor, order.currency), true)}
     </table>
-  </td></tr>
+  </td></tr>`
+  }
   ${opts.feeNote ? `<tr><td style="padding:2px 0 0;font-family:${SANS};font-size:13px;line-height:20px;color:${C.dim}">${esc(opts.feeNote)}</td></tr>` : ""}
   <tr><td style="padding:22px 0 36px;font-family:${SANS};font-size:14px;line-height:22px;color:${C.muted}">
     <a href="${siteUrl}/o/${order.id}" style="color:${C.fg};text-decoration:underline">View this order online</a><br>
@@ -215,10 +222,14 @@ export function buildOrderEmail(
       ? "The QR code is the ticket. Show it at the door. It works once. Do not post it: anyone with it can get in as you."
       : null,
     "",
-    ...order.items.map(
-      (i) => `${i.quantity} x ${i.name}${i.variantName ? ` (${i.variantName})` : ""}: ${formatMoney(i.unitPriceMinor * i.quantity, order.currency)}`
-    ),
-    `Total: ${formatMoney(order.totalMinor, order.currency)}`,
+    ...(guest
+      ? [`${many ? "These are guest tickets" : "This is a guest ticket"} from Iphe Clan. There is nothing to pay.`]
+      : [
+          ...order.items.map(
+            (i) => `${i.quantity} x ${i.name}${i.variantName ? ` (${i.variantName})` : ""}: ${formatMoney(i.unitPriceMinor * i.quantity, order.currency)}`
+          ),
+          `Total: ${formatMoney(order.totalMinor, order.currency)}`,
+        ]),
     opts.feeNote ?? null,
     "",
     `Order: ${siteUrl}/o/${order.id}`,

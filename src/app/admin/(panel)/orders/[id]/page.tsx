@@ -1,3 +1,4 @@
+import { isGuestOrderNumber } from "@/lib/commerce/codes";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/commerce/auth";
 import { notFound } from "next/navigation";
@@ -9,7 +10,7 @@ import { getRepo } from "@/lib/commerce/repo";
 import { clearAttentionAction, refundOrderAction, resendEmailAction } from "../../../actions";
 
 const NOTES: Record<string, { text: string; bad?: boolean }> = {
-  refunded: { text: "Refunded. The tickets are cancelled and the spots are back on sale." },
+  refunded: { text: "Done. The tickets are cancelled and the spots are back on sale." },
   sent: { text: "Confirmation email sent again." },
   send_failed: { text: "The email could not be sent. Check the email settings.", bad: true },
   not_paid: { text: "Only a paid order can do that.", bad: true },
@@ -29,16 +30,21 @@ export default async function OrderPage({ params, searchParams }: Props) {
   const note = searchParams.note ? NOTES[searchParams.note] : undefined;
   const c = order.customer;
 
+  // Given by the organiser, nothing paid. Shown in its own words throughout.
+  const guest = isGuestOrderNumber(order.number) && order.totalMinor === 0;
+  const status = !guest ? order.status : order.status === "paid" ? "guest" : order.status === "refunded" ? "cancelled" : order.status;
+
   const facts: [string, string][] = [
-    ["Placed", formatDateTime(order.createdAt)],
-    ["Status", order.status],
+    [guest ? "Given" : "Placed", formatDateTime(order.createdAt)],
+    ["Status", guest ? (status === "guest" ? "Guest tickets, nothing charged" : status) : order.status],
   ];
-  if (order.paidAt) facts.push(["Paid", formatDateTime(order.paidAt)]);
-  if (order.refundedAt) facts.push(["Refunded", formatDateTime(order.refundedAt)]);
+  if (order.paidAt && !guest) facts.push(["Paid", formatDateTime(order.paidAt)]);
+  if (order.refundedAt) facts.push([guest ? "Cancelled" : "Refunded", formatDateTime(order.refundedAt)]);
   if (order.status === "pending") facts.push(["Held until", formatDateTime(order.reservedUntil)]);
   if (order.provider) facts.push(["Paid through", order.provider]);
-  if (order.paymentRef) facts.push(["Payment reference", order.paymentRef]);
-  if (order.refundRef) facts.push(["Refund reference", order.refundRef]);
+  if (guest && order.paymentRef) facts.push(["Given by", order.paymentRef.replace(/^guest:/, "")]);
+  else if (order.paymentRef) facts.push(["Payment reference", order.paymentRef]);
+  if (order.refundRef && !guest) facts.push(["Refund reference", order.refundRef]);
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-8">
@@ -53,7 +59,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
               order.status === "paid" ? "border-fg text-fg" : order.status === "refunded" ? "border-danger text-danger" : "border-muted text-muted"
             }`}
           >
-            {order.status}
+            {status}
           </span>
         </div>
       </div>
@@ -166,13 +172,25 @@ export default async function OrderPage({ params, searchParams }: Props) {
           </form>
           <form action={refundOrderAction} className="flex flex-col gap-3">
             <input type="hidden" name="orderId" value={order.id} />
-            <ConfirmSubmit confirm={`Yes, refund ${formatMoney(order.totalMinor, order.currency)}`}>
-              Refund this order
-            </ConfirmSubmit>
-            <p className="max-w-md font-sans text-sm text-muted">
-              Sends all the money back, cancels the tickets, and puts the spots
-              back on sale. It can&apos;t be undone.
-            </p>
+            {guest ? (
+              <>
+                <ConfirmSubmit confirm="Yes, cancel these guest tickets">Cancel these tickets</ConfirmSubmit>
+                <p className="max-w-md font-sans text-sm text-muted">
+                  These were given, not sold, so no money moves. The tickets stop working at the door and the spots go
+                  back on sale. It can&apos;t be undone.
+                </p>
+              </>
+            ) : (
+              <>
+                <ConfirmSubmit confirm={`Yes, refund ${formatMoney(order.totalMinor, order.currency)}`}>
+                  Refund this order
+                </ConfirmSubmit>
+                <p className="max-w-md font-sans text-sm text-muted">
+                  Sends all the money back, cancels the tickets, and puts the spots
+                  back on sale. It can&apos;t be undone.
+                </p>
+              </>
+            )}
           </form>
         </section>
       ) : null}

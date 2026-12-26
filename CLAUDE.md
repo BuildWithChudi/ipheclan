@@ -312,3 +312,23 @@ fonts loaded, always.
 - `gmailDarkProof()` in `email.ts` is a TRIAL fix for the Gmail app in dark
   mode. Only "Sample B" from the admin uses it. Do not switch it on for
   buyers until someone has looked at Sample B in the real Gmail app.
+
+## Guest tickets and several tickets per order (26 Dec 2026)
+
+- **Several per order** was always supported; it is the "Most per order"
+  number on the ticket in the admin. Every ticket in an order carries the
+  buyer's name and its own code. The buyer forwards each ticket link.
+- **Guest tickets** (giveaways, family): Admin → Events → the event → "Give
+  free tickets". Owners only. `issueGuestTickets()` in `service.ts`.
+  - It is an ordinary order for 0, created with the same `create_order` and
+    `mark_order_paid` as a sale, so the stock check is the same atomic one
+    and a giveaway cannot oversell the room. No schema change was needed.
+  - The order number starts `GST-` (`isGuestOrderNumber`). That prefix is how
+    lists, the email and the order pages know to say "Guest" and show no
+    price. `payment_ref` is `guest:<who issued it>`.
+  - Cancelling goes through `refundOrder`, which skips the payment company
+    only when BOTH the prefix is `GST-` and the total is 0. Keep both
+    conditions: either one alone could cancel a real sale without a refund.
+  - Customer checkout still refuses any order that totals 0 (`quote()`), so
+    nobody can get a free ticket from the public site.
+- Tests: `tests/commerce/guest-tickets.test.ts`, on both backends.
